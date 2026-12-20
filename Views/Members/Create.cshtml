@@ -1,0 +1,13 @@
+@model Member
+@{ ViewData["Title"] = "Add a member"; }
+<div class="page-heading"><div><p class="eyebrow">The card file</p><h1>Issue a library card</h1><p class="muted lead">A name and an email address are all it takes. Watch the card fill in as you type.</p></div></div>
+<div class="form-with-preview">
+    <section class="panel form-panel"><form asp-action="Create" method="post" data-card-form>
+        <partial name="_Form" model="Model" />
+        <div class="form-actions"><button type="submit" class="button">Issue card</button><a asp-action="Index" class="button button-secondary">Cancel</a></div>
+    </form></section>
+    <aside class="preview-pane" aria-label="Library card preview">
+        <p class="preview-label">Fresh off the press</p>
+        <partial name="_Card" model="Model" />
+    </aside>
+</div>

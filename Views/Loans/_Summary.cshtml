@@ -1,0 +1,18 @@
+@model Loan
+<dl class="detail-grid slip-fields">
+    <div><dt>Book</dt><dd><a asp-controller="Books" asp-action="Details" asp-route-id="@Model.BookId">@Model.Book?.Title</a></dd></div>
+    <div><dt>Member</dt><dd><a asp-controller="Members" asp-action="Details" asp-route-id="@Model.MemberId">@Model.Member?.FullName</a></dd></div>
+    <div><dt>Borrowed on</dt><dd><time datetime="@Model.BorrowedOn.ToString("yyyy-MM-dd")">@Model.BorrowedOn.ToString("dd MMM yyyy")</time></dd></div>
+    <div><dt>Due on</dt><dd><time datetime="@Model.DueOn.ToString("yyyy-MM-dd")">@Model.DueOn.ToString("dd MMM yyyy")</time></dd></div>
+    <div><dt>Returned on</dt><dd>
+        @if (Model.ReturnedOn.HasValue)
+        {
+            <time datetime="@Model.ReturnedOn.Value.ToString("yyyy-MM-dd")">@Model.ReturnedOn.Value.ToString("dd MMM yyyy")</time>
+        }
+        else
+        {
+            <span>Not yet returned</span>
+        }
+    </dd></div>
+    <div><dt>Status</dt><dd><span class="badge @(Model.ReturnedOn.HasValue ? "badge-muted" : Model.IsOverdue ? "badge-overdue" : "badge-loan")">@(Model.ReturnedOn.HasValue ? "Returned" : Model.IsOverdue ? "Overdue" : "On loan")</span></dd></div>
+</dl>

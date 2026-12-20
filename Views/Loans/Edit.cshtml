@@ -1,0 +1,25 @@
+@model Loan
+@{
+    ViewData["Title"] = "Edit loan dates";
+}
+<div class="page-heading"><div><p class="eyebrow">The circulation desk</p><h1>Change the dates</h1><p class="muted lead">Need a little longer? Move the due date. The book and the reader stay the same.</p></div></div>
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="panel form-panel" data-loan-form>
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+    <dl class="detail-grid">
+        <div><dt>Book</dt><dd>@Model.Book?.Title</dd></div>
+        <div><dt>Member</dt><dd>@Model.Member?.FullName</dd></div>
+    </dl>
+    @if (Model.ReturnedOn.HasValue)
+    {
+        <p class="notice">This book came back on @Model.ReturnedOn.Value.ToString("dd MMM yyyy"). Its dates are part of the record now and can't be changed.</p>
+    }
+    else
+    {
+        <partial name="_Dates" model="Model" />
+    }
+    <div class="form-actions">
+        <button type="submit" class="button" disabled="@Model.ReturnedOn.HasValue">Save dates</button>
+        <a class="button button-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>

@@ -1,0 +1,19 @@
+@model Category
+@{ ViewData["Title"] = "Delete category"; }
+<div class="page-heading"><div><p class="eyebrow">Sections of the library</p><h1>Empty this drawer?</h1><p class="muted lead">Check the details before removing the category.</p></div></div>
+<section class="panel form-panel danger-card">
+    <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+    <dl class="detail-grid"><div><dt>Name</dt><dd>@(Model.Name ?? "Not provided")</dd></div><div><dt>Description</dt><dd>@(Model.Description ?? "Not provided")</dd></div><div><dt>Books inside</dt><dd>@Model.Books.Count</dd></div></dl>
+    @if (Model.Books.Any())
+    {
+        <p class="notice notice-error">This drawer still has books in it. Move them to another category or remove them first.</p>
+        <p><a asp-action="Details" asp-route-id="@Model.Id">See the books in @Model.Name <span aria-hidden="true">&rarr;</span></a></p>
+    }
+    else
+    {
+        <p class="notice notice-warn">This will permanently delete <strong>@Model.Name</strong>.</p>
+    }
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post"><input type="hidden" asp-for="Id" />
+        <div class="form-actions"><button type="submit" class="button button-danger" disabled="@Model.Books.Any()">Delete category</button><a asp-action="Index" class="button button-secondary">Keep it</a></div>
+    </form>
+</section>

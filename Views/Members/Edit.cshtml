@@ -1,0 +1,14 @@
+@model Member
+@{ ViewData["Title"] = "Edit member"; }
+<div class="page-heading"><div><p class="eyebrow">The card file</p><h1>Edit member</h1><p class="muted lead">New surname, new email? Update the card here.</p></div></div>
+<div class="form-with-preview">
+    <section class="panel form-panel"><form asp-action="Edit" asp-route-id="@Model.Id" method="post" data-card-form>
+        <input type="hidden" asp-for="Id" />
+        <partial name="_Form" model="Model" />
+        <div class="form-actions"><button type="submit" class="button">Save changes</button><a asp-action="Details" asp-route-id="@Model.Id" class="button button-secondary">Cancel</a></div>
+    </form></section>
+    <aside class="preview-pane" aria-label="Library card preview">
+        <p class="preview-label">The card</p>
+        <partial name="_Card" model="Model" />
+    </aside>
+</div>

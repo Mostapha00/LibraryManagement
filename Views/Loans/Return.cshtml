@@ -1,0 +1,31 @@
+@model Loan
+@{
+    ViewData["Title"] = "Return book";
+    var stampDate = (Model.ReturnedOn ?? DateTime.Today).ToString("dd MMM yy").ToUpperInvariant();
+}
+<div class="page-heading"><div><p class="eyebrow">The circulation desk</p><h1>Check it back in</h1><p class="muted lead">@Model.Book?.Title is home. Stamp the slip and it goes straight back on the shelf.</p></div></div>
+<section class="panel form-panel return-desk @(Model.ReturnedOn.HasValue ? "is-returned" : "")" data-return-desk>
+    <div class="return-slip">
+        <partial name="_Summary" model="Model" />
+        <span class="return-stamp" aria-hidden="true">Returned<small>@stampDate</small></span>
+    </div>
+    @if (Model.ReturnedOn.HasValue)
+    {
+        <p class="notice">This return is already recorded. Confirming again keeps the original return date of @Model.ReturnedOn.Value.ToString("dd MMM yyyy").</p>
+    }
+    else
+    {
+        <p class="notice">The return date will be recorded as @DateTime.Today.ToString("dd MMM yyyy"), and this copy will become available to borrow.</p>
+    }
+    <form asp-action="Return" asp-route-id="@Model.Id" method="post" data-stamp-form>
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+        <div class="form-actions">
+            <button type="submit" class="button button-stamp">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 3h6v5l3 4H6l3-4V3Z" /><path d="M4 15h16v3H4zM6 21h12" /></svg>
+                Stamp it returned
+            </button>
+            <a class="button button-secondary" asp-action="Details" asp-route-id="@Model.Id">Not yet</a>
+        </div>
+    </form>
+</section>

@@ -1,0 +1,20 @@
+@model Book
+@{
+    ViewData["Title"] = "Edit book";
+    var preview = new BookSummary { Id = Model.Id, Title = Model.Title, Author = Model.Author, CategoryName = "Category", IsAvailable = true, CoverImagePath = Model.CoverImagePath };
+}
+<div class="page-heading"><div><p class="eyebrow">The catalogue</p><h1>Edit book</h1><p class="muted lead">Correct a typo, move it to another section, add a few themes.</p></div></div>
+<div class="form-with-preview">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="panel form-panel" data-cover-form>
+        <input type="hidden" asp-for="Id" />
+        <partial name="_Form" model="Model" />
+        <div class="form-actions">
+            <button type="submit" class="button">Save changes</button>
+            <a class="button button-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+        </div>
+    </form>
+    <aside class="preview-pane" aria-label="Cover preview">
+        <p class="preview-label">On the shelf</p>
+        <partial name="_BookCover" model="preview" view-data='new ViewDataDictionary(ViewData) { ["CoverSize"] = "lg" }' />
+    </aside>
+</div>

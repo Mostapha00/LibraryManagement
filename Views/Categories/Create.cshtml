@@ -1,0 +1,17 @@
+@model Category
+@{ ViewData["Title"] = "Add a category"; }
+<div class="page-heading"><div><p class="eyebrow">Sections of the library</p><h1>Add a category</h1><p class="muted lead">Name a new drawer for the catalogue. Keep it short enough to fit the brass label.</p></div></div>
+<div class="form-with-preview">
+    <section class="panel form-panel"><form asp-action="Create" method="post" data-label-form>
+        <partial name="_Form" model="Model" />
+        <div class="form-actions"><button type="submit" class="button">Add category</button><a asp-action="Index" class="button button-secondary">Cancel</a></div>
+    </form></section>
+    <aside class="preview-pane" aria-label="Drawer label preview">
+        <p class="preview-label">The drawer front</p>
+        <div class="drawer-preview" aria-hidden="true">
+            <span class="label-holder"><span class="label-card" data-preview-name>@(string.IsNullOrWhiteSpace(Model.Name) ? "New category" : Model.Name)</span></span>
+            <span class="drawer-preview-pull"></span>
+            <p data-preview-desc>@Model.Description</p>
+        </div>
+    </aside>
+</div>

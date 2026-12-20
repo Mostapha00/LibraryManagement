@@ -1,0 +1,16 @@
+flowchart LR
+    Staff["Signed-in library staff"] --> App["Library Desk"]
+    Reader["Signed-in reader"] --> Books
+    Reader --> Categories
+    App --> Books["Books: manage, search and view availability"]
+    App --> Categories["Categories: organize books"]
+    App --> Members["Members: register borrowers and view history"]
+    App --> Loans["Loans: borrowing, dates and returns"]
+    App --> Overview["Overview: counts, recent loans and overdue notice"]
+    Books --> DB[(SQLite database)]
+    Categories --> DB
+    Members --> DB
+    Loans --> DB
+    DB --> Overview
+    Future["Phase 2 PLANNED: chatbot for recommendations and book information"]
+    style Future fill:#FBF0DA,stroke:#8F6325,stroke-dasharray:5 5

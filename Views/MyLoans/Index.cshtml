@@ -1,0 +1,77 @@
+@model IEnumerable<Loan>
+@{
+    ViewData["Title"] = "My loans";
+    var all = Model.ToList();
+    var current = all.Where(l => !l.ReturnedOn.HasValue).OrderBy(l => l.DueOn).ToList();
+    var returned = all.Where(l => l.ReturnedOn.HasValue).OrderByDescending(l => l.ReturnedOn).ThenByDescending(l => l.Id).ToList();
+    var groups = new[]
+    {
+        (Id: "out", Title: "Currently borrowed", Eyebrow: "Your reading list", Items: current, Empty: "You have no books on loan right now."),
+        (Id: "back", Title: "Returned books", Eyebrow: "Your reading history", Items: returned, Empty: "Your returned books will appear here once library staff check them back in.")
+    };
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Your library account</p>
+        <h1>My loans</h1>
+        <p class="muted lead">Your borrowed books, due dates, and reading history.</p>
+    </div>
+    <a class="button" asp-controller="Books" asp-action="Index" asp-route-availableOnly="true">Borrow a book</a>
+</div>
+
+@if (all.Count == 0)
+{
+    <div class="panel empty-state">
+        <h2>No loans yet</h2>
+        <p>Find an available book in the catalogue and select Borrow. Each loan lasts 14 days.</p>
+        <a class="button button-secondary" asp-controller="Books" asp-action="Index" asp-route-availableOnly="true">Browse available books</a>
+    </div>
+}
+else
+{
+    <p class="reader-note">Bring books back to library staff by the due date. A loan stays active until staff record the return.</p>
+    @foreach (var group in groups)
+    {
+        <section class="panel loan-group loan-group-@group.Id" id="@group.Id" aria-labelledby="@group.Id-heading">
+            <div class="panel-heading">
+                <div><p class="eyebrow">@group.Eyebrow</p><h2 id="@group.Id-heading">@group.Title</h2></div>
+                <span class="count-chip">@group.Items.Count</span>
+            </div>
+            @if (group.Items.Count == 0)
+            {
+                <p class="group-empty">@group.Empty</p>
+            }
+            else
+            {
+                <div class="table-wrap slip-wrap">
+                    <table class="data-table slip-table">
+                        <caption class="visually-hidden">@group.Title</caption>
+                        <thead><tr><th scope="col">Due date</th><th scope="col">Book</th><th scope="col">Borrowed</th><th scope="col">Status</th><th scope="col">Returned</th></tr></thead>
+                        <tbody>
+                        @foreach (var loan in group.Items)
+                        {
+                            var kind = loan.ReturnedOn.HasValue ? "returned" : loan.IsOverdue ? "overdue" : "due";
+                            <tr>
+                                <td><span class="ink-stamp ink-@kind"><time datetime="@loan.DueOn.ToString("yyyy-MM-dd")">@loan.DueOn.ToString("d MMM yyyy")</time></span></td>
+                                <th scope="row"><a asp-controller="Books" asp-action="Details" asp-route-id="@loan.BookId">@loan.Book?.Title</a></th>
+                                <td><time datetime="@loan.BorrowedOn.ToString("yyyy-MM-dd")">@loan.BorrowedOn.ToString("d MMM yyyy")</time></td>
+                                <td><span class="badge @(loan.ReturnedOn.HasValue ? "badge-muted" : loan.IsOverdue ? "badge-overdue" : "badge-loan")">@(loan.ReturnedOn.HasValue ? "Returned" : loan.IsOverdue ? "Overdue" : "On loan")</span></td>
+                                <td>
+                                    @if (loan.ReturnedOn is DateTime returnedOn)
+                                    {
+                                        <time datetime="@returnedOn.ToString("yyyy-MM-dd")">@returnedOn.ToString("d MMM yyyy")</time>
+                                    }
+                                    else
+                                    {
+                                        <span class="muted">Not yet returned</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+}

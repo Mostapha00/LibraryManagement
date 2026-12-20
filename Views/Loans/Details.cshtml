@@ -1,0 +1,63 @@
+@model Loan
+@{
+    ViewData["Title"] = "Loan details";
+    var today = DateTime.Today;
+    var start = Model.BorrowedOn.Date;
+    var due = Model.DueOn.Date;
+    var end = Model.ReturnedOn?.Date ?? today;
+    var totalDays = Math.Max(1, (due - start).Days);
+    var elapsed = Math.Max(0, (end - start).Days);
+    var percent = Math.Min(100, (int)Math.Round(elapsed * 100.0 / totalDays));
+    var kind = Model.ReturnedOn.HasValue ? "returned" : Model.IsOverdue ? "overdue" : "due";
+    var daysLeft = (due - today).Days;
+    var story = Model.ReturnedOn.HasValue
+        ? $"Borrowed for {elapsed} {(elapsed == 1 ? "day" : "days")} and returned {(Model.ReturnedOn.Value.Date <= due ? "on time" : $"{(Model.ReturnedOn.Value.Date - due).Days} days late")}."
+        : Model.IsOverdue
+            ? $"Day {elapsed} of a {totalDays}-day loan. It's {-daysLeft} {(-daysLeft == 1 ? "day" : "days")} past the due date."
+            : daysLeft == 0 ? $"Day {elapsed} of {totalDays}. It's due back today."
+            : $"Day {elapsed} of {totalDays}. {daysLeft} {(daysLeft == 1 ? "day" : "days")} left to read.";
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Lending slip No. @Model.Id.ToString("D5")</p>
+        <h1>@Model.Book?.Title</h1>
+        <p class="muted lead">Lent to @Model.Member?.FullName.</p>
+    </div>
+    <a class="button button-secondary" asp-action="Index"><span aria-hidden="true">&larr;</span> Back to loans</a>
+</div>
+
+<section class="ticket ticket-@kind" aria-label="Loan information">
+    <div class="ticket-main">
+        <div class="loan-progress" aria-hidden="true">
+            <div class="loan-progress-track"><span class="loan-progress-fill" style="width: @percent%"></span></div>
+            <div class="loan-progress-labels">
+                <span>Borrowed<br /><b>@start.ToString("d MMM")</b></span>
+                <span>Due<br /><b>@due.ToString("d MMM")</b></span>
+            </div>
+        </div>
+        <p class="ticket-story">@story</p>
+        <partial name="_Summary" model="Model" />
+    </div>
+    <div class="ticket-stub">
+        <span class="big-stamp big-stamp-@kind" aria-hidden="true">@(Model.ReturnedOn.HasValue ? "Returned" : Model.IsOverdue ? "Overdue" : "On loan")</span>
+        <div class="stub-actions">
+            @if (Model.ReturnedOn.HasValue)
+            {
+                <a class="button button-secondary" asp-controller="Books" asp-action="Details" asp-route-id="@Model.BookId">See the book</a>
+                <a class="button button-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete loan history</a>
+            }
+            else
+            {
+                if (Model.IsOverdue)
+                {
+                    var first = (Model.Member?.FullName ?? "there").Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "there";
+                    var body = $"Hi {first},\n\nJust a friendly note from Library Desk: \"{Model.Book?.Title}\" was due back on {Model.DueOn:d MMMM}.\n\nNo stress, whenever you can bring it in, the next reader will be very happy.\n\nHappy reading!";
+                    var reminderHref = $"mailto:{Model.Member?.Email}?subject={Uri.EscapeDataString($"A gentle reminder: {Model.Book?.Title}")}&body={Uri.EscapeDataString(body)}";
+                    <a class="button button-reminder" href="@reminderHref">Write a reminder</a>
+                }
+                <a class="button" asp-action="Return" asp-route-id="@Model.Id">Check it back in</a>
+                <a class="button button-secondary" asp-action="Edit" asp-route-id="@Model.Id">Change dates</a>
+            }
+        </div>
+    </div>
+</section>

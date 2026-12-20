@@ -1,0 +1,125 @@
+@model IEnumerable<Book>
+@{
+    ViewData["Title"] = "Books";
+    var isStaff = User.IsInRole(AuthRoles.Staff);
+    var books = Model.ToList();
+    var query = ViewBag.SearchQuery as string;
+    var categories = ViewBag.CategoryId as SelectList;
+    var selectedCategory = categories?.FirstOrDefault(c => c.Selected)?.Text;
+    var availableOnly = ViewBag.AvailableOnly == true;
+    var isFiltered = !string.IsNullOrEmpty(query) || selectedCategory != null || availableOnly;
+    var outCount = books.Count(b => !b.IsAvailable);
+    var summaryLine = isFiltered
+        ? $"Showing {books.Count} {(books.Count == 1 ? "book" : "books")}"
+          + (string.IsNullOrEmpty(query) ? "" : $" matching “{query}”")
+          + (selectedCategory == null ? "" : $" in {selectedCategory}")
+          + (availableOnly ? " that are on the shelf" : "") + "."
+        : $"Every copy we own: {books.Count - outCount} on the shelf and {outCount} out with readers.";
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">The catalogue</p>
+        <h1>Books</h1>
+        <p class="muted lead">@summaryLine</p>
+    </div>
+    @if (isStaff)
+    {
+        <a class="button" asp-action="Create"><span aria-hidden="true">+</span> Add book</a>
+    }
+    else
+    {
+        <a class="button button-secondary" asp-controller="MyLoans" asp-action="Index">My loans</a>
+    }
+</div>
+
+@if (!isStaff)
+{
+    <p class="reader-note">Choose an available book and select <strong>Borrow</strong> to take it out for 14 days. Your due dates appear in <a asp-controller="MyLoans" asp-action="Index">My loans</a>.</p>
+}
+
+<form asp-action="Index" method="get" class="finder" role="search" aria-label="Search the book catalogue" data-autosubmit>
+    <div class="finder-search">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+        <label class="visually-hidden" for="q">Title or author</label>
+        <input id="q" name="q" type="search" value="@query" placeholder="Search by title or author" data-page-search />
+    </div>
+    <div class="finder-category">
+        <label class="visually-hidden" for="categoryId">Category</label>
+        <select id="categoryId" name="categoryId" asp-items="categories"><option value="">Every category</option></select>
+    </div>
+    <label class="switch" for="availableOnly">
+        <input id="availableOnly" type="checkbox" name="availableOnly" value="true" checked="@availableOnly" />
+        <span class="switch-track" aria-hidden="true"></span>
+        <span>On the shelf only</span>
+    </label>
+    <div class="finder-actions">
+        <button type="submit" class="button">Search books</button>
+        @if (isFiltered)
+        {
+            <a class="text-link" asp-action="Index">Clear filters</a>
+        }
+    </div>
+</form>
+
+@if (!books.Any())
+{
+    <div class="panel empty-state">
+        <h2>No books found</h2>
+        <p>@(isFiltered ? "Nothing on the shelves matches that. Try a shorter search or a different category." : isStaff ? "The catalogue is empty. Add the first book to get started." : "The catalogue is empty. Check back when the library adds its first books.")</p>
+        @if (isStaff)
+        {
+            <a class="button button-secondary" asp-action="Create">Add book</a>
+        }
+    </div>
+}
+else
+{
+    <div class="catalogue" data-view="covers" data-view-root>
+        <div class="view-toggle" role="group" aria-label="Show books as" hidden data-view-toggle>
+            <button type="button" data-view-option="covers" aria-pressed="true">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="9" rx="1" /><path d="M3 16h7M14 16h7M3 20h5M14 20h5" /></svg>
+                Covers
+            </button>
+            <button type="button" data-view-option="ledger" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 5h18M3 10h18M3 15h18M3 20h18" /></svg>
+                Ledger
+            </button>
+        </div>
+        <div class="panel table-wrap">
+            <table class="data-table book-table">
+                <caption>@books.Count @(books.Count == 1 ? "book" : "books") in this catalogue view</caption>
+                <thead><tr><th scope="col">Title</th><th scope="col">Author</th><th scope="col">Category</th><th scope="col">Availability</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                @foreach (var book in books)
+                {
+                    var summary = new BookSummary { Id = book.Id, Title = book.Title, Author = book.Author, CategoryName = book.Category?.Name ?? "Unsorted", IsAvailable = book.IsAvailable, CoverImagePath = book.CoverImagePath };
+                    <tr class="book-row @(book.IsAvailable ? "" : "is-out")">
+                        <th scope="row">
+                            <partial name="_BookCover" model="summary" />
+                            <a class="row-title" asp-action="Details" asp-route-id="@book.Id">@book.Title</a>
+                        </th>
+                        <td class="col-author">@book.Author</td>
+                        <td class="col-category">@book.Category?.Name</td>
+                        <td class="col-status"><span class="badge @(book.IsAvailable ? "badge-available" : "badge-loan")">@(book.IsAvailable ? "Available" : "On loan")</span></td>
+                        <td class="col-actions"><div class="row-actions">
+                            <a class="button button-secondary button-small" asp-action="Details" asp-route-id="@book.Id" aria-label="View @book.Title">View</a>
+                            @if (isStaff)
+                            {
+                                <a class="button button-secondary button-small" asp-action="Edit" asp-route-id="@book.Id" aria-label="Edit @book.Title">Edit</a>
+                                @if (book.IsAvailable)
+                                {
+                                    <a class="button button-small" asp-controller="Loans" asp-action="Create" asp-route-bookId="@book.Id" aria-label="Borrow @book.Title">Lend</a>
+                                }
+                            }
+                            else if (book.IsAvailable)
+                            {
+                                <a class="button button-small" asp-controller="MyLoans" asp-action="Borrow" asp-route-bookId="@book.Id" aria-label="Borrow @book.Title">Borrow</a>
+                            }
+                        </div></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

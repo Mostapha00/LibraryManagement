@@ -1,0 +1,47 @@
+@model BorrowBookViewModel
+@{
+    ViewData["Title"] = "Borrow a book";
+    var book = Model.Book;
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Your next read</p>
+        <h1>Borrow a book</h1>
+        <p class="muted lead">Check the details below before confirming your loan.</p>
+    </div>
+</div>
+
+<section class="panel form-panel" aria-labelledby="borrow-title">
+    <h2 id="borrow-title">@book.Title</h2>
+    <p class="muted">by @book.Author</p>
+    <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+    <dl class="detail-grid">
+        <div><dt>Category</dt><dd>@book.Category?.Name</dd></div>
+        <div><dt>Availability</dt><dd><span class="badge @(book.IsAvailable ? "badge-available" : "badge-loan")">@(book.IsAvailable ? "Available" : "On loan")</span></dd></div>
+        @if (book.IsAvailable)
+        {
+            <div><dt>Borrowed on</dt><dd><time datetime="@Model.BorrowedOn.ToString("yyyy-MM-dd")">@Model.BorrowedOn.ToString("d MMMM yyyy")</time></dd></div>
+            <div><dt>Due on</dt><dd><span class="ink-stamp ink-due"><time datetime="@Model.DueOn.ToString("yyyy-MM-dd")">@Model.DueOn.ToString("d MMM yyyy")</time></span></dd></div>
+        }
+    </dl>
+
+    @if (book.IsAvailable)
+    {
+        <p class="reader-note">This loan will be recorded on your account for 14 days. Bring the book back to library staff by the due date so they can confirm its return.</p>
+        <form asp-action="Borrow" method="post">
+            <input type="hidden" name="bookId" value="@book.Id" />
+            <div class="form-actions">
+                <button type="submit" class="button">Confirm borrowing</button>
+                <a class="button button-secondary" asp-controller="Books" asp-action="Details" asp-route-id="@book.Id">Cancel</a>
+            </div>
+        </form>
+    }
+    else
+    {
+        <p class="notice notice-warn">@(Model.AlreadyBorrowedByYou ? "You already have this book on loan. Check its due date in My loans." : "This copy is currently on loan. Choose another available book, or check again after it is returned.")</p>
+        <div class="form-actions">
+            <a class="button" asp-action="Index">My loans</a>
+            <a class="button button-secondary" asp-controller="Books" asp-action="Index" asp-route-availableOnly="true">Find an available book</a>
+        </div>
+    }
+</section>

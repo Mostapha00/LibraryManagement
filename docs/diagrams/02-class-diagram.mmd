@@ -1,0 +1,38 @@
+classDiagram
+    class Category {
+        +int Id
+        +string Name
+        +string? Description
+    }
+    class Book {
+        +int Id
+        +string Title
+        +string Author
+        +string Description
+        +string? Isbn
+        +int? PublishedYear
+        +string Language
+        +string? Tags
+        +int CategoryId
+        +bool IsAvailable
+    }
+    class Member {
+        +int Id
+        +string FullName
+        +string Email
+    }
+    class Loan {
+        +int Id
+        +int BookId
+        +int MemberId
+        +DateTime BorrowedOn
+        +DateTime DueOn
+        +DateTime? ReturnedOn
+        +bool IsOverdue
+        +Validate(ValidationContext context) IEnumerable~ValidationResult~
+    }
+    Category "1" -- "0..*" Book : contains
+    Book "1" -- "0..*" Loan : has loan history
+    Member "1" -- "0..*" Loan : has loans
+    note for Book "One record is one physical copy. IsAvailable is calculated."
+    note for Loan "At most one active loan per copy. IsOverdue is calculated."

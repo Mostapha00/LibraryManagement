@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Something went wrong";
+}
+<div class="lost-book">
+    <svg class="lost-book-art" viewBox="0 0 220 150" fill="none" aria-hidden="true">
+        <path d="M10 138h200" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+        <rect x="30" y="40" width="22" height="98" rx="2" class="art-a" />
+        <rect x="54" y="28" width="26" height="110" rx="2" class="art-b" />
+        <rect x="82" y="50" width="20" height="88" rx="2" class="art-c" />
+        <rect x="106" y="34" width="26" height="104" rx="2" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" />
+        <rect x="160" y="96" width="34" height="40" rx="2" class="art-a" transform="rotate(-24 177 116)" />
+        <text x="119" y="92" text-anchor="middle" class="art-q">?</text>
+    </svg>
+    <p class="eyebrow">Please try again</p>
+    <h1>We've misplaced that page.</h1>
+    <p class="muted lead">Something interrupted your request, a bit like a book put back on the wrong shelf. Your library is still here.</p>
+    <p class="muted">If it keeps happening, check that the application can reach its database.</p>
+    <a asp-controller="Home" asp-action="Index" class="button">Back to the front desk</a>
+</div>

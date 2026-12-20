@@ -1,0 +1,21 @@
+@model Loan
+<div class="form-grid" data-loan-dates>
+    <div class="form-field">
+        <label asp-for="BorrowedOn"></label>
+        <input asp-for="BorrowedOn" type="date" asp-format="{0:yyyy-MM-dd}" max="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+        <span asp-validation-for="BorrowedOn"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="DueOn"></label>
+        <input asp-for="DueOn" type="date" asp-format="{0:yyyy-MM-dd}" required />
+        <span asp-validation-for="DueOn"></span>
+    </div>
+    <div class="field-wide due-chips" role="group" aria-label="Quick due dates" hidden data-due-chips>
+        <span class="due-chips-label">Lend it for</span>
+        <button type="button" data-days="7">1 week</button>
+        <button type="button" data-days="14">2 weeks</button>
+        <button type="button" data-days="21">3 weeks</button>
+        <button type="button" data-days="28">4 weeks</button>
+    </div>
+    <p class="form-hint field-wide">The borrowing date must be today or earlier. The due date must be on or after the borrowing date.</p>
+</div>

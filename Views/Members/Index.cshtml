@@ -1,0 +1,58 @@
+@model IReadOnlyList<Member>
+@{
+    ViewData["Title"] = "Members";
+    Func<string, string> initials = name => string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    var readingNow = Model.Count(m => m.Loans.Any(l => !l.ReturnedOn.HasValue));
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">The card file</p>
+        <h1>Members</h1>
+        <p class="muted lead">@(Model.Count == 0 ? "Nobody has a library card yet." : $"{Model.Count} {(Model.Count == 1 ? "person holds" : "people hold")} a library card. {readingNow} {(readingNow == 1 ? "has" : "have")} a book at home right now.")</p>
+    </div>
+    <a asp-action="Create" class="button"><span aria-hidden="true">+</span> Issue a card</a>
+</div>
+@if (Model.Count == 0)
+{
+    <section class="panel empty-state"><h2>No members yet</h2><p>Every reader needs a card before they can borrow. Issue the first one.</p><a asp-action="Create" class="button">Add member</a></section>
+}
+else
+{
+    <table class="card-table member-cards">
+        <caption class="visually-hidden">Members and their loans</caption>
+        <thead><tr><th scope="col">Full name</th><th scope="col">Email</th><th scope="col">Loans</th><th scope="col">Actions</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            var active = item.Loans.Count(l => !l.ReturnedOn.HasValue);
+            var late = item.Loans.Count(l => l.IsOverdue);
+            <tr class="tone-@(item.Id % 6)">
+                <th scope="row">
+                    <span class="avatar" aria-hidden="true">@initials(item.FullName)</span>
+                    <span class="card-name">
+                        <a asp-action="Details" asp-route-id="@item.Id">@item.FullName</a>
+                        <small>Card No. LD-@item.Id.ToString("D4")</small>
+                    </span>
+                </th>
+                <td class="col-email">@item.Email</td>
+                <td class="col-loans">
+                    <span>@item.Loans.Count @(item.Loans.Count == 1 ? "loan" : "loans")</span>
+                    @if (late > 0)
+                    {
+                        <span class="badge badge-overdue">@late late</span>
+                    }
+                    else if (active > 0)
+                    {
+                        <span class="badge badge-loan">@active reading</span>
+                    }
+                </td>
+                <td class="col-actions"><div class="row-actions">
+                    <a asp-action="Details" asp-route-id="@item.Id" aria-label="Details for @item.FullName">Open card</a>
+                    <a asp-action="Edit" asp-route-id="@item.Id" aria-label="Edit @item.FullName">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" aria-label="Delete @item.FullName" class="danger-link">Delete</a>
+                </div></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

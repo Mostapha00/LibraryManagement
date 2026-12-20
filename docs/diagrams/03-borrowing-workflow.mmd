@@ -1,0 +1,10 @@
+flowchart TD
+    A["Choose an available book and an existing member"] --> B["Enter borrowing and due dates"]
+    B --> C{"Valid records and dates, and copy still available?"}
+    C -- No --> D["Show error and correct the form"]
+    D --> B
+    C -- Yes --> E["Save loan: ReturnedOn is empty"]
+    E --> F["Book copy is unavailable"]
+    F --> G["Later: librarian confirms the book's return"]
+    G --> H["Server records today's date in ReturnedOn"]
+    H --> I["Copy is available again; loan remains in history"]

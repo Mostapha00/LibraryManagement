@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1120" height="790" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1120 790" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1120" height="790"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-790)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1120" height="790" style="stroke: rgb(98%,97%,95%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(98%,97%,95%); fill-rule: evenodd;"/>
+			<text x="48" y="750" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,1500) scale(1,-1)">LIBRARY DESK  /  PHASE 1</text>
+			<text x="940.583" y="750" style="font-family: Helvetica; font-size: 11px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,1500) scale(1,-1)">PROJECT EXPLANATION</text>
+			<text x="48" y="702" style="font-family: Helvetica-Bold; font-size: 33px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1404) scale(1,-1)">Simple library management</text>
+			<text x="48" y="672" style="font-family: Helvetica; font-size: 15px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,1344) scale(1,-1)">Project introduction and feature overview</text>
+			<path d="M 48,41 L 1072,41 Z" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<text x="48" y="18" style="font-family: Helvetica; font-size: 11px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,36) scale(1,-1)">Simple library management  |  Current implementation</text>
+			<text x="1050.594" y="18" style="font-family: Helvetica; font-size: 11px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,36) scale(1,-1)">1 / 3</text>
+			<text x="48" y="637" style="font-family: Helvetica; font-size: 16px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1274) scale(1,-1)">Library Desk helps a librarian organize books, register members, record borrowing, and confirm returns. Readers sign in to browse books. Staff</text>
+			<text x="48" y="613" style="font-family: Helvetica; font-size: 16px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1226) scale(1,-1)">manage availability, loan history, and overdue loans. This is a small ASP.NET Core MVC project for a team of four students.</text>
+			<text x="48" y="551" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1102) scale(1,-1)">Who uses the application?</text>
+			<rect x="247" y="253" width="613" height="267" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(91%,94%,92%); fill-rule: evenodd;"/>
+			<text x="267" y="491" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,982) scale(1,-1)">Library Desk</text>
+			<text x="753.3" y="492" style="font-family: Helvetica; font-size: 12px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,984) scale(1,-1)">Current features</text>
+			<rect x="266" y="377" width="180" height="95" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="282" y="445" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,890) scale(1,-1)">Books</text>
+			<text x="282" y="421" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,842) scale(1,-1)">Catalogue and details</text>
+			<text x="282" y="401" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,802) scale(1,-1)">Search and availability</text>
+			<rect x="463" y="377" width="180" height="95" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="479" y="445" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,890) scale(1,-1)">Categories</text>
+			<text x="479" y="421" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,842) scale(1,-1)">Organize books</text>
+			<text x="479" y="401" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,802) scale(1,-1)">Manage category details</text>
+			<rect x="660" y="377" width="180" height="95" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="676" y="445" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,890) scale(1,-1)">Members</text>
+			<text x="676" y="421" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,842) scale(1,-1)">Register borrowers</text>
+			<text x="676" y="401" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,802) scale(1,-1)">View loan history</text>
+			<rect x="266" y="272" width="279" height="88" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="282" y="333" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,666) scale(1,-1)">Loans</text>
+			<text x="282" y="309" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,618) scale(1,-1)">Record borrowing and returns</text>
+			<text x="282" y="289" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,578) scale(1,-1)">Manage dates and history</text>
+			<rect x="562" y="272" width="278" height="88" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="578" y="333" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,666) scale(1,-1)">Overview</text>
+			<text x="578" y="309" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,618) scale(1,-1)">Counts and recent loans</text>
+			<text x="578" y="289" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,578) scale(1,-1)">Notice of overdue loans</text>
+			<rect x="48" y="331" width="154" height="109" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="64" y="413" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,826) scale(1,-1)">Librarian</text>
+			<text x="64" y="389" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,778) scale(1,-1)">Signed-in staff</text>
+			<text x="64" y="369" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,738) scale(1,-1)">Uses the browser</text>
+			<path d="M 202,386 L 247,386 Z" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<polygon points="247 386, 238.896 382.0853, 238.896 389.9147" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<rect x="916" y="327" width="156" height="116" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(91%,94%,92%); fill-rule: evenodd;"/>
+			<text x="932" y="416" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,832) scale(1,-1)">Database</text>
+			<text x="932" y="392" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,784) scale(1,-1)">SQLite</text>
+			<text x="932" y="372" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,744) scale(1,-1)">Stores library data</text>
+			<path d="M 860,390 L 916,390 Z" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<polygon points="916 390, 907.896 386.0853, 907.896 393.9147" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<text x="877.384" y="406" style="font-family: Helvetica; font-size: 11px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,812) scale(1,-1)">save</text>
+			<path d="M 916,362 L 860,362 Z" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<polygon points="860 362, 868.104 365.9147, 868.104 358.0853" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<text x="877.9945" y="341" style="font-family: Helvetica; font-size: 11px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,682) scale(1,-1)">read</text>
+			<text x="48" y="227" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,454) scale(1,-1)">Readers browse books and categories. Accounts and Member borrower records are separate.</text>
+			<text x="48" y="186" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,372) scale(1,-1)">Four-person team</text>
+			<text x="48" y="160" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,320) scale(1,-1)">Person 1  /  Books</text>
+			<text x="308" y="160" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,320) scale(1,-1)">Person 2  /  Categories</text>
+			<text x="568" y="160" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,320) scale(1,-1)">Person 3  /  Members</text>
+			<text x="828" y="160" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,320) scale(1,-1)">Person 4  /  Loans</text>
+			<rect x="48" y="64" width="1024" height="67" rx="10" ry="10" style="stroke: rgb(56%,38%,14%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(98%,94%,85%); fill-rule: evenodd; stroke-dasharray: 5, 4;"/>
+			<text x="65" y="105" style="font-family: Helvetica-Bold; font-size: 16px;fill: rgb(56%,38%,14%); stroke:none;" transform="translate(0,210) scale(1,-1)">Phase 2: AI chatbot, planned</text>
+			<text x="65" y="82" style="font-family: Helvetica; font-size: 14px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,164) scale(1,-1)">Recommend catalogue books from reading preferences and explain stored book information.</text>
+		</g>
+	</g>
+</svg>

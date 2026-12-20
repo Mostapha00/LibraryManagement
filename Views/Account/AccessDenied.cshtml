@@ -1,0 +1,16 @@
+@{
+    Layout = "_AuthLayout";
+    var isStaff = User.IsInRole(AuthRoles.Staff);
+    ViewData["Title"] = isStaff ? "Reader access required" : "Staff access required";
+}
+<section class="auth-card auth-denied" aria-labelledby="denied-heading">
+    <p class="eyebrow">@ViewData["Title"]</p>
+    <h1 id="denied-heading">@(isStaff ? "This page is for reader accounts." : "This is a staff page.")</h1>
+    <p class="muted">@(isStaff ? "Your staff account manages loans from the circulation desk. Use a reader account to borrow books for yourself." : "Reader accounts can browse books, borrow available copies, and view their own loans. Library staff manage the catalogue, members, and returns.")</p>
+    <div class="auth-denied-actions">
+        <a class="button" asp-controller="Books" asp-action="Index">Browse books</a>
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            <button class="button button-secondary" type="submit">Log out</button>
+        </form>
+    </div>
+</section>

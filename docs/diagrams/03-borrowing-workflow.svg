@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1120" height="790" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1120 790" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1120" height="790"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-790)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1120" height="790" style="stroke: rgb(98%,97%,95%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(98%,97%,95%); fill-rule: evenodd;"/>
+			<text x="48" y="750" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,1500) scale(1,-1)">LIBRARY DESK  /  PHASE 1</text>
+			<text x="940.583" y="750" style="font-family: Helvetica; font-size: 11px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,1500) scale(1,-1)">PROJECT EXPLANATION</text>
+			<text x="48" y="702" style="font-family: Helvetica-Bold; font-size: 33px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1404) scale(1,-1)">How borrowing and returns work</text>
+			<text x="48" y="672" style="font-family: Helvetica; font-size: 15px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,1344) scale(1,-1)">The librarian records each step. The application validates the loan and saves its history.</text>
+			<path d="M 48,41 L 1072,41 Z" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<text x="48" y="18" style="font-family: Helvetica; font-size: 11px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,36) scale(1,-1)">Simple library management  |  Current implementation</text>
+			<text x="1050.594" y="18" style="font-family: Helvetica; font-size: 11px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,36) scale(1,-1)">3 / 3</text>
+			<rect x="48" y="538" width="207" height="88" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="64" y="599" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1198) scale(1,-1)">1. Choose records</text>
+			<text x="64" y="575" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,1150) scale(1,-1)">An available book copy</text>
+			<text x="64" y="555" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,1110) scale(1,-1)">An existing member</text>
+			<rect x="298" y="538" width="207" height="88" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="314" y="599" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1198) scale(1,-1)">2. Enter dates</text>
+			<text x="314" y="575" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,1150) scale(1,-1)">Borrowing date</text>
+			<text x="314" y="555" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,1110) scale(1,-1)">Due date</text>
+			<path d="M 255,582 L 298,582 Z" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<polygon points="298 582, 289.896 578.0853, 289.896 585.9147" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<polygon points="616 632, 697 582, 616 532, 535 582" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.4; fill: rgb(91%,94%,92%); fill-rule: evenodd;"/>
+			<text x="582.655" y="585" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1170) scale(1,-1)">Valid and</text>
+			<text x="579.73" y="566" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1132) scale(1,-1)">available?</text>
+			<path d="M 505,582 L 535,582 Z" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<polygon points="535 582, 526.896 578.0853, 526.896 585.9147" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<rect x="762" y="538" width="310" height="88" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(91%,94%,92%); fill-rule: evenodd;"/>
+			<text x="778" y="599" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1198) scale(1,-1)">3. Save the loan</text>
+			<text x="778" y="575" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,1150) scale(1,-1)">ReturnedOn stays empty</text>
+			<text x="778" y="555" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,1110) scale(1,-1)">The copy becomes unavailable</text>
+			<path d="M 697,582 L 762,582 Z" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<polygon points="762 582, 753.896 578.0853, 753.896 585.9147" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<text x="715.8005" y="595" style="font-family: Helvetica; font-size: 13px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,1190) scale(1,-1)">Yes</text>
+			<rect x="510" y="437" width="215" height="57" rx="10" ry="10" style="stroke: rgb(56%,38%,14%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(98%,94%,85%); fill-rule: evenodd;"/>
+			<text x="564.0725" y="470" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(56%,38%,14%); stroke:none;" transform="translate(0,940) scale(1,-1)">Show the error</text>
+			<text x="570.044" y="450" style="font-family: Helvetica; font-size: 13px;fill: rgb(56%,38%,14%); stroke:none;" transform="translate(0,900) scale(1,-1)">Correct the form</text>
+			<path d="M 616,532 L 616,494 Z" style="stroke: rgb(56%,38%,14%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<polygon points="616 494, 612.0853 502.104, 619.9147 502.104" style="stroke: rgb(56%,38%,14%); stroke-linecap: butt; stroke-width: 1; fill: rgb(56%,38%,14%); fill-rule: evenodd;"/>
+			<text x="631" y="508" style="font-family: Helvetica; font-size: 13px;fill: rgb(56%,38%,14%); stroke:none;" transform="translate(0,1016) scale(1,-1)">No</text>
+			<path d="M 510,465 L 402,465 Z" style="stroke: rgb(56%,38%,14%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<path d="M 402,465 L 402,538 Z" style="stroke: rgb(56%,38%,14%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<polygon points="402 538, 405.9147 529.896, 398.0853 529.896" style="stroke: rgb(56%,38%,14%); stroke-linecap: butt; stroke-width: 1; fill: rgb(56%,38%,14%); fill-rule: evenodd;"/>
+			<rect x="762" y="318" width="310" height="88" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="778" y="379" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,758) scale(1,-1)">4. Confirm the return</text>
+			<text x="778" y="355" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,710) scale(1,-1)">The librarian confirms the return</text>
+			<text x="778" y="335" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,670) scale(1,-1)">The server records today's date</text>
+			<path d="M 917,538 L 917,406 Z" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<polygon points="917 406, 913.0853 414.104, 920.9147 414.104" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<text x="932" y="476" style="font-family: Helvetica; font-size: 13px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,952) scale(1,-1)">Later, when the</text>
+			<text x="932" y="457" style="font-family: Helvetica; font-size: 13px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,914) scale(1,-1)">book is returned</text>
+			<rect x="298" y="318" width="360" height="88" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(91%,94%,92%); fill-rule: evenodd;"/>
+			<text x="314" y="379" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,758) scale(1,-1)">5. Available again</text>
+			<text x="314" y="355" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,710) scale(1,-1)">The book can be borrowed again</text>
+			<text x="314" y="335" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,670) scale(1,-1)">The returned loan remains in history</text>
+			<path d="M 762,362 L 658,362 Z" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<polygon points="658 362, 666.104 365.9147, 666.104 358.0853" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<text x="48" y="275" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,550) scale(1,-1)">Rules the application checks</text>
+			<text x="48" y="245" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,490) scale(1,-1)">BorrowedOn cannot be in the future. DueOn must be on or after BorrowedOn.</text>
+			<text x="48" y="220" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,440) scale(1,-1)">A copy has at most one active loan. An active loan becomes overdue after its due date.</text>
+			<text x="48" y="195" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,390) scale(1,-1)">Categories with books, and books or members with loan history, are protected from deletion.</text>
+			<text x="48" y="151" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,302) scale(1,-1)">How the application is built</text>
+			<rect x="48" y="90" width="220" height="42" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(91%,94%,92%); fill-rule: evenodd;"/>
+			<text x="78.3875" y="105" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,210) scale(1,-1)">Browser / Razor views</text>
+			<rect x="311" y="90" width="220" height="42" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(91%,94%,92%); fill-rule: evenodd;"/>
+			<text x="363.49" y="105" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,210) scale(1,-1)">MVC controllers</text>
+			<rect x="574" y="90" width="220" height="42" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(91%,94%,92%); fill-rule: evenodd;"/>
+			<text x="611.0775" y="105" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,210) scale(1,-1)">EF Core / DbContext</text>
+			<rect x="837" y="90" width="235" height="42" rx="10" ry="10" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(91%,94%,92%); fill-rule: evenodd;"/>
+			<text x="895.73" y="105" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,210) scale(1,-1)">SQLite database</text>
+			<path d="M 268,111 L 311,111 Z" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<polygon points="311 111, 302.896 107.0853, 302.896 114.9147" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<path d="M 531,111 L 574,111 Z" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<polygon points="574 111, 565.896 107.0853, 565.896 114.9147" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<path d="M 794,111 L 837,111 Z" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<polygon points="837 111, 828.896 107.0853, 828.896 114.9147" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<text x="48" y="63" style="font-family: Helvetica; font-size: 13px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,126) scale(1,-1)">The arrows show a form submission. SQL Server is an optional database configuration.</text>
+		</g>
+	</g>
+</svg>

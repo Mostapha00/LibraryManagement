@@ -1,0 +1,22 @@
+@model Member
+@{ ViewData["Title"] = "Delete member"; }
+<div class="page-heading"><div><p class="eyebrow">The card file</p><h1>Cancel this card?</h1><p class="muted lead">Check the details before removing the member.</p></div></div>
+<div class="form-with-preview">
+    <section class="panel form-panel danger-card">
+        <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+        <dl class="detail-grid"><div><dt>Full name</dt><dd>@(Model.FullName ?? "Not provided")</dd></div><div><dt>Email</dt><dd>@(Model.Email ?? "Not provided")</dd></div><div><dt>Loan records</dt><dd>@Model.Loans.Count</dd></div></dl>
+        @if (Model.Loans.Any())
+        {
+            <p class="notice notice-error">This member still has a borrowing history. Check in any books they have and remove their loan history first.</p>
+            <p><a asp-controller="Loans" asp-action="Index">Go to the loans desk <span aria-hidden="true">&rarr;</span></a></p>
+        }
+        else
+        {
+            <p class="notice notice-warn">This will permanently delete <strong>@Model.FullName</strong>'s card.</p>
+        }
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post"><input type="hidden" asp-for="Id" />
+            <div class="form-actions"><button type="submit" class="button button-danger" disabled="@Model.Loans.Any()">Delete member</button><a asp-action="Details" asp-route-id="@Model.Id" class="button button-secondary">Keep them</a></div>
+        </form>
+    </section>
+    <aside class="preview-pane" aria-hidden="true"><div class="card-leaving"><partial name="_Card" model="Model" /></div></aside>
+</div>

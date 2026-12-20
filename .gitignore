@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+.local/
+App_Data/
+*.db
+*.db-shm
+*.db-wal
+*.user
+*.suo
+artifacts/
+__pycache__/
+*.pyc
+
+# Internal implementation notes, kept out of the shared source (see scripts/package.py).
+docs/library-contract.md

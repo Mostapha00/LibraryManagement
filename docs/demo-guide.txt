@@ -1,0 +1,157 @@
+Your library demo
+
+A simple guide for four presenters  |  About 10 minutes, then questions
+
+Use one laptop and one example from start to finish. Keep your existing module assignments. Person 2 starts because the category is needed before the book.
+
+Speaking order | What to show | Time
+
+Person 2 - Categories | Introduction and a new category | 0-2 min
+
+Person 1 - Books | Add a book, search, show details | 2-4 min
+
+Person 3 - Members | Register a borrower | 4-5.5 min
+
+Person 4 - Loans | Borrow, check availability, return | 5.5-9 min
+
+All four | Class diagram and closing | 9-10 min
+
+Before your professor arrives
+
+Rehearse once. Open the app, your code editor, and the class diagram on page 2 of LibraryDesk-project-diagrams.pdf. Keep the terminal open during the presentation.
+
+On this prepared laptop, paste this block into PowerShell to start the existing build:
+
+cd "C:\Users\mosta\OneDrive\Desktop\NET\LibraryManagement"
+$env:DOTNET_ROOT = (Resolve-Path "..\tmp\dotnet-sdk\runtime").Path
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+& "$env:DOTNET_ROOT\dotnet.exe" `
+  ".\bin\Release\net8.0\LibraryManagement.dll" `
+  --urls http://localhost:5180 --Database:Provider=Sqlite
+
+Open http://localhost:5180. Press Ctrl+C only when you finish. This command uses the local SDK and the compiled Release build. Rebuild after source changes.
+
+Before rehearsing, sign up as staff using the code in App_Data/staff-invitation.txt. Keep that code private. Log in as staff for the management demo. Reader sign-up leaves the invitation blank.
+
+Prepare a normal reader account too. Existing reader accounts can borrow without signing up again. Use a separate browser session for the reader so you can switch between reader and staff during the demonstration.
+
+Use these fictional demo records
+
+Field | Value
+
+Category | Demo Reading
+
+Book title / author | Demo Book / Demo Author
+
+Book description | A fictional book for our classroom demonstration.
+
+Book language | English. Leave ISBN and publication year blank.
+
+Member name / email | Demo Reader / demo.reader@example.com
+
+Loan dates | Borrow today. Keep the default due date, 14 days later.
+
+If these records already exist from rehearsal, use a fresh suffix for the category, book, and member, such as Demo Reading 2. Use that same set throughout the demo. Choose records by name, not by fixed IDs.
+
+
+================================================================
+
+
+What each person says and does
+
+Follow this order. Speak while you show the matching feature.
+
+1. Person 2 - Introduce the project and categories
+
+"Our project is Library Desk, a small library management application. A librarian can organize books, register members, record borrowing, and confirm returns. We used C#, ASP.NET Core MVC, Entity Framework Core, and SQLite. Today we will demonstrate the first version."
+
+Open Categories, then Add category. Enter Demo Reading and save with Add category. The new category should appear in the list.
+
+If time permits, try creating that name again. Show the duplicate-name error, then select Cancel.
+
+Say: "A category groups books. Each book belongs to one category, and a category can contain many books. Next, our books presenter will add a copy to this category."
+
+2. Person 1 - Add and find a book
+
+Open Books, then Add book. Enter the book values from page 1 and choose the new category. Select Add to the catalogue.
+
+Show the title, author, description, category, and Available status. Return to Books, search for the demo title, then select Search books. Open the matching book.
+
+Say: "One book record represents one physical copy. We can find a book by title or author and check whether it is available. The Book model defines its fields and validation rules."
+
+Handoff: "Before lending this copy, we need a member."
+
+3. Person 3 - Register a member
+
+Open Members, then Issue a card. Enter Demo Reader and demo.reader@example.com. Select Issue card.
+
+In the Members list, select Open card for the new member. Show the empty borrowing history. Point out the required name and email fields.
+
+Say: "A member is a borrower record. The application checks the name and email. Each member can have several loans over time. This history is empty because our new member has not borrowed yet."
+
+4. Person 4 - Borrow and return the copy
+
+Open the demo book. Select Lend this book, choose the demo member, keep today's borrowing date and the default due date, then select Stamp and lend.
+
+Open Books, search for the demo title, and enable On the shelf only. The borrowed copy should disappear. Clear that checkbox to find the book again.
+
+Open its details. Select Check it back in, then Stamp it returned. Select See the book to show Available again. Go to Members and select Open card for the demo member. Show the returned loan in Borrowing history.
+
+Say: "A loan connects one book copy to one member. A copy can have only one active loan. Returning it records today's date, makes the copy available, and keeps the loan history."
+
+Optional reader demonstration: After returning the demo book, open the reader session. Go to Books, choose the available demo book, and select Borrow this book. Confirm the loan and show My loans with the due date 14 days later. The app creates this reader's member record automatically. Switch to staff, open the new loan in Loans, and confirm its return. Refresh My loans in the reader session to show the returned history.
+
+Say: "Readers can borrow for themselves and see only their own loans. They cannot choose another member or change loan dates. Staff confirm the return when the physical book comes back."
+
+
+================================================================
+
+
+Explain the code and answer questions
+
+Keep the explanation short. Use the real files when your professor asks for details.
+
+Show the class diagram together
+
+Open page 2 of LibraryDesk-project-diagrams.pdf. Each presenter explains one relationship or rule in one sentence:
+
+Person 2: A Category contains many Books. Every Book has one Category.
+Person 1: A Book is one physical copy and can have many past Loans.
+Person 3: A Member can have many Loans.
+Person 4: Every Loan links one Book to one Member. Only one loan per copy can be active.
+
+Explain one form from browser to database
+
+"The browser submits a form. The controller receives the values and checks them. Entity Framework Core saves valid data in SQLite. The controller then displays the result through a Razor view."
+
+Point to this file | Explain it in one sentence
+
+Models/Book.cs | The model defines the book fields and rules such as Required.
+
+Views/Books/Create.cshtml | The view displays the form. _Form.cshtml contains its fields.
+
+Controllers/BooksController.cs | Create handles the submitted form. SaveChangesAsync saves it.
+
+Data/ApplicationDbContext.cs | The context connects the models to database tables and relationships.
+
+Program.cs | Startup configures MVC, the database connection, and URL routing.
+
+Short answers to likely questions
+
+What is MVC? Model describes data and validation. View displays a page. Controller handles requests.
+
+Where is the data stored? In App_Data/library.db. Stopping the app does not delete the records.
+
+How do you prevent double borrowing? The form lists available copies. The controller checks availability, and a database constraint permits only one active loan per copy.
+
+How do you identify active and overdue loans? An active loan has no ReturnedOn date. It is overdue when its due date is before today. Book availability is calculated from active loans.
+
+Why can it run without a global SDK installation? A local .NET SDK is prepared in the workspace. The SDK builds the code, and its runtime runs the compiled application.
+
+How is the schema created? Library SQLite uses EnsureCreated for new databases and a small startup upgrade for ReaderMemberships in existing databases. Identity uses migrations in accounts.db. Library SQL Server uses its own migrations.
+
+Who can log in? Is AI included? Readers browse, borrow available books, and see their own loans. Invited staff manage the library and confirm returns. A ReaderMembership links the account to a new Member on the first successful borrowing. The AI chatbot is planned, not implemented.
+
+Finish with this
+
+"We demonstrated the complete borrowing cycle: create a category, add a book, register a member, lend the copy, and return it. Our next planned feature is a chatbot that recommends books from the catalogue and explains their information. That AI feature is not part of this version."

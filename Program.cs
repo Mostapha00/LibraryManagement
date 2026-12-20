@@ -1,0 +1,143 @@
+using Microsoft.EntityFrameworkCore;
+using LibraryManagement.Data;
+using LibraryManagement.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using System.Threading.RateLimiting;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    options.Filters.Add(new ResponseCacheAttribute { NoStore = true, Location = ResponseCacheLocation.None });
+});
+
+builder.Services.AddDbContext<AuthenticationDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("AuthenticationConnection")
+        ?? throw new InvalidOperationException("Set ConnectionStrings:AuthenticationConnection.")));
+builder.Services.AddSingleton<StaffInvitation>();
+builder.Services.AddSingleton<CoverImageStore>();
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{
+    options.User.RequireUniqueEmail = true;
+    options.Password.RequiredLength = 10;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireDigit = true;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Lockout.AllowedForNewUsers = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    options.SignIn.RequireConfirmedAccount = false;
+})
+    .AddEntityFrameworkStores<AuthenticationDbContext>()
+    .AddDefaultTokenProviders();
+
+var secureCookie = builder.Environment.IsDevelopment()
+    ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = "LibraryDesk.Identity";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = secureCookie;
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    options.SlidingExpiration = true;
+});
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+    options.ValidationInterval = TimeSpan.FromMinutes(5));
+builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = secureCookie);
+builder.Services.AddAuthorization(options =>
+{
+    // New endpoints remain staff-only unless they explicitly opt into reader access.
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser().RequireRole(AuthRoles.Staff).Build();
+});
+
+var accountPermitLimit = builder.Configuration.GetValue("Authentication:RateLimitPermitLimit", 30);
+if (accountPermitLimit is < 1 or > 1000)
+    throw new InvalidOperationException("Authentication:RateLimitPermitLimit must be between 1 and 1000.");
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        context.HttpContext.Response.Headers.RetryAfter = "300";
+        context.HttpContext.Response.ContentType = "text/plain";
+        await context.HttpContext.Response.WriteAsync(
+            "Too many sign-in or sign-up attempts. Please wait five minutes and try again.", cancellationToken);
+    };
+    options.AddPolicy("account", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = accountPermitLimit,
+            Window = TimeSpan.FromMinutes(5),
+            QueueLimit = 0,
+            AutoReplenishment = true
+        }));
+});
+
+var provider = builder.Configuration["Database:Provider"] ?? "Sqlite";
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+{
+    switch (provider)
+    {
+        case "Sqlite":
+            options.UseSqlite(builder.Configuration.GetConnectionString("SqliteConnection"));
+            break;
+        case "SqlServer":
+            options.UseSqlServer(builder.Configuration.GetConnectionString("SqlServerConnection"));
+            break;
+        default:
+            throw new InvalidOperationException("Database:Provider must be Sqlite or SqlServer.");
+    }
+});
+
+var app = builder.Build();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+app.UseStatusCodePages();
+app.UseStaticFiles(new StaticFileOptions
+{
+    // Versioned CSS/JS (?v=...) and uploaded covers (random names) never change in place,
+    // so the browser can keep them instead of asking the server again on every page.
+    OnPrepareResponse = context =>
+    {
+        var request = context.Context.Request;
+        if (request.Query.ContainsKey("v") || request.Path.StartsWithSegments("/images/books"))
+            context.Context.Response.Headers.CacheControl = "public,max-age=31536000,immutable";
+    }
+});
+app.UseRouting();
+app.UseAuthentication();
+app.UseRateLimiter();
+app.UseAuthorization();
+app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
+
+Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "App_Data"));
+await AuthenticationSetup.InitializeAsync(app.Services, app.Environment, app.Configuration);
+
+// Identity has its own database, so adding accounts preserves the existing catalogue.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    if (provider == "Sqlite")
+    {
+        await db.Database.EnsureCreatedAsync();
+        await SqliteSchemaUpgrades.AddReaderMembershipsAsync(db);
+        await SqliteSchemaUpgrades.AddBookCoverImagesAsync(db);
+    }
+    else
+    {
+        await db.Database.MigrateAsync();
+    }
+}
+
+app.Run();

@@ -1,0 +1,218 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Overview";
+    var hour = DateTime.Now.Hour;
+    var phase = hour >= 5 && hour < 11 ? "dawn" : hour >= 11 && hour < 17 ? "day" : hour >= 17 && hour < 20 ? "dusk" : "night";
+    var greeting = phase switch { "dawn" => "Good morning", "day" => "Good afternoon", "dusk" => "Good evening", _ => "Burning the midnight oil" };
+    var onShelf = Math.Max(0, Model.BookCount - Model.ActiveLoanCount);
+    var shelfPercent = Model.BookCount == 0 ? 0 : (int)Math.Round(onShelf * 100.0 / Model.BookCount);
+    Func<int, string, string, string> plural = (n, one, many) => n == 1 ? one : many;
+    Func<string, string> initials = name => string.Concat(
+        name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpperInvariant(part[0])));
+    var candidates = Model.Books.Where(b => b.IsAvailable).ToList();
+    if (candidates.Count == 0) candidates = Model.Books;
+    var pick = candidates.Count == 0 ? null : candidates[DateTime.Today.DayOfYear % candidates.Count];
+    var excerpt = pick?.Description ?? string.Empty;
+    if (excerpt.Length > 230)
+    {
+        var cut = excerpt.LastIndexOf(' ', 230);
+        excerpt = excerpt[..(cut > 120 ? cut : 230)].TrimEnd(',', '.', ';', ' ') + "…";
+    }
+}
+<section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-text">
+        <p class="eyebrow">The front desk &middot; @DateTime.Today.ToString("dddd d MMMM")</p>
+        <h1 id="hero-heading">@greeting.</h1>
+        <p class="muted lead">
+            @if (Model.BookCount == 0)
+            {
+                @:The shelves are empty for now. Add a category and your first book to get started.
+            }
+            else
+            {
+                @:@onShelf of @Model.BookCount @plural(Model.BookCount, "book is", "books are") on the shelves, and @Model.ActiveLoanCount @plural(Model.ActiveLoanCount, "is", "are") out with readers.
+            }
+        </p>
+        <div class="row-actions hero-actions">
+            <a asp-controller="Loans" asp-action="Create" class="button"><span aria-hidden="true">+</span> Lend a book</a>
+            <button type="button" class="button button-secondary" data-open-palette>Find anything <kbd>Ctrl K</kbd></button>
+        </div>
+        @if (Model.BookCount > 0)
+        {
+            <div class="shelf-meter">
+                <span class="meter" style="--p: @shelfPercent" aria-hidden="true"><b>@shelfPercent%</b></span>
+                <p><strong>@shelfPercent% of the collection</strong> is on the shelf right now.<br /><span class="muted">The rest is being read somewhere.</span></p>
+            </div>
+        }
+    </div>
+    <div class="hero-scene scene-@phase" aria-hidden="true">
+        <svg viewBox="0 0 320 240" fill="none">
+            <defs>
+                <linearGradient id="hero-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-top" /><stop offset="1" class="sky-bottom" /></linearGradient>
+                <clipPath id="hero-pane"><path d="M76 222V104a84 84 0 0 1 168 0v118z" /></clipPath>
+                <mask id="hero-crescent"><rect width="320" height="240" fill="#fff" /><circle cx="214" cy="74" r="19" fill="#000" /></mask>
+            </defs>
+            <path d="M76 222V104a84 84 0 0 1 168 0v118z" fill="url(#hero-sky)" />
+            <g clip-path="url(#hero-pane)">
+                @if (phase == "night")
+                {
+                    <circle class="star" cx="104" cy="96" r="1.6" /><circle class="star s2" cx="132" cy="62" r="1.2" /><circle class="star s3" cx="176" cy="112" r="1.4" />
+                    <circle class="star s2" cx="226" cy="128" r="1.1" /><circle class="star" cx="150" cy="140" r="1" /><circle class="star s3" cx="96" cy="150" r="1.3" />
+                    <circle class="moon" cx="202" cy="82" r="21" mask="url(#hero-crescent)" />
+                }
+                else
+                {
+                    <circle class="sun" cx="@(phase == "dusk" ? 196 : 204)" cy="@(phase == "dusk" ? 168 : phase == "dawn" ? 132 : 78)" r="20" />
+                    <g class="cloud cloud-a"><ellipse cx="112" cy="92" rx="22" ry="8" /><ellipse cx="124" cy="86" rx="13" ry="9" /></g>
+                    <g class="cloud cloud-b"><ellipse cx="178" cy="128" rx="18" ry="6" /><ellipse cx="188" cy="123" rx="10" ry="7" /></g>
+                }
+                <path class="hills" d="M70 222V188q30-22 62-6t58-4 54-8v52z" />
+            </g>
+            <path class="frame" d="M76 222V104a84 84 0 0 1 168 0v118" />
+            <path class="mullion" d="M160 22v200M76 146h168" />
+            <rect class="sill" x="56" y="220" width="208" height="11" rx="3" />
+            <rect class="b b1" x="84" y="186" width="14" height="34" rx="2" />
+            <rect class="b b2" x="99" y="179" width="12" height="41" rx="2" />
+            <rect class="b b3" x="112" y="190" width="16" height="30" rx="2" />
+            <rect class="b b4" x="131" y="186" width="11" height="34" rx="2" transform="rotate(14 136 220)" />
+            <path class="mug" d="M194 196h26v16a9 9 0 0 1-9 9h-8a9 9 0 0 1-9-9z" />
+            <path class="mug-handle" d="M220 200h3a6 6 0 0 1 0 12h-3" />
+            <path class="steam" d="M202 190c-4-6 4-10 0-17" />
+            <path class="steam steam-2" d="M211 190c-4-6 4-10 0-17" />
+            @if (phase == "night")
+            {
+                <circle class="lamp-halo" cx="160" cy="120" r="120" />
+            }
+        </svg>
+    </div>
+</section>
+
+@if (Model.OverdueLoanCount > 0)
+{
+    <div class="notice notice-warn">
+        <strong>@Model.OverdueLoanCount @plural(Model.OverdueLoanCount, "book is", "books are") running late.</strong>
+        Time for a friendly reminder. <a asp-controller="Loans" asp-action="Index">See who has them</a>.
+    </div>
+}
+
+<section class="stats-grid" aria-label="Library totals">
+    <a class="stat-card" asp-controller="Books" asp-action="Index">
+        <span class="stat-top"><span>Books</span><span aria-hidden="true">&#8599;</span></span>
+        <strong class="stat-value" data-count="@Model.BookCount">@Model.BookCount</strong>
+        <span class="stat-caption">copies in the catalogue</span>
+    </a>
+    <a class="stat-card" asp-controller="Categories" asp-action="Index">
+        <span class="stat-top"><span>Categories</span><span aria-hidden="true">&#8599;</span></span>
+        <strong class="stat-value" data-count="@Model.CategoryCount">@Model.CategoryCount</strong>
+        <span class="stat-caption">sections to browse</span>
+    </a>
+    <a class="stat-card" asp-controller="Members" asp-action="Index">
+        <span class="stat-top"><span>Members</span><span aria-hidden="true">&#8599;</span></span>
+        <strong class="stat-value" data-count="@Model.MemberCount">@Model.MemberCount</strong>
+        <span class="stat-caption">people with a library card</span>
+    </a>
+    <a class="stat-card stat-card-accent" asp-controller="Loans" asp-action="Index">
+        <span class="stat-top"><span>Out on loan</span><span aria-hidden="true">&#8599;</span></span>
+        <strong class="stat-value" data-count="@Model.ActiveLoanCount">@Model.ActiveLoanCount</strong>
+        <span class="stat-caption">waiting to come home</span>
+    </a>
+</section>
+
+@if (pick != null)
+{
+    <section class="panel pick" aria-labelledby="pick-heading">
+        <span class="pick-ribbon" aria-hidden="true">Today's pick</span>
+        <a class="pick-cover" asp-controller="Books" asp-action="Details" asp-route-id="@pick.Id" tabindex="-1" aria-hidden="true">
+            <partial name="_BookCover" model="pick" view-data='new ViewDataDictionary(ViewData) { ["CoverSize"] = "lg" }' />
+        </a>
+        <div class="pick-body">
+            <p class="eyebrow">Picked from the shelf for @DateTime.Today.ToString("dddd")</p>
+            <h2 id="pick-heading"><a asp-controller="Books" asp-action="Details" asp-route-id="@pick.Id">@pick.Title</a></h2>
+            <p class="byline">by <strong>@pick.Author</strong> &middot; @(pick.CategoryName + (pick.PublishedYear.HasValue ? $" · {pick.PublishedYear}" : ""))</p>
+            @if (!string.IsNullOrWhiteSpace(excerpt))
+            {
+                <p class="pick-excerpt">&ldquo;@excerpt&rdquo;</p>
+            }
+            <div class="row-actions">
+                @if (pick.IsAvailable)
+                {
+                    <a class="button" asp-controller="Loans" asp-action="Create" asp-route-bookId="@pick.Id">Lend it today</a>
+                }
+                <a class="text-link" asp-controller="Books" asp-action="Details" asp-route-id="@pick.Id">Open its page <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            <p class="pick-note">A different book is picked every day.</p>
+        </div>
+    </section>
+}
+
+<div class="dashboard-grid">
+    <section class="panel shelf-panel" aria-labelledby="shelf-heading">
+        <div class="panel-heading">
+            <div><p class="eyebrow">On the shelf</p><h2 id="shelf-heading">A peek at the collection</h2></div>
+            <a asp-controller="Books" asp-action="Index" class="text-link">Browse all <span aria-hidden="true">&#8594;</span></a>
+        </div>
+        @if (Model.Books.Count == 0)
+        {
+            <div class="empty-state"><h3>Nothing on the shelf yet</h3><p>Add a category, then add your first book to the catalogue.</p><a asp-controller="Books" asp-action="Create" class="button button-secondary">Add a book</a></div>
+        }
+        else
+        {
+            <ul class="shelf">
+                @foreach (var book in Model.Books)
+                {
+                    var status = book.IsAvailable ? "available" : "out on loan";
+                    <li>
+                        <a class="spine spine-tone-@(book.Id % 6) spine-h-@((book.Id * 7) % 4) spine-w-@((book.Id * 5) % 3) @(book.IsAvailable ? "" : "spine-out")"
+                           asp-controller="Books" asp-action="Details" asp-route-id="@book.Id"
+                           title="@book.Title by @book.Author (@book.CategoryName), @status"
+                           aria-label="@book.Title by @book.Author, @status">
+                            <span class="spine-title">@book.Title</span>
+                            <span class="spine-mark">@(book.IsAvailable ? initials(book.Author) : "OUT")</span>
+                        </a>
+                    </li>
+                }
+                <li class="bookend" aria-hidden="true"></li>
+            </ul>
+            <p class="shelf-legend"><span class="legend-gap" aria-hidden="true"></span> A dashed gap means that book is out with a reader.</p>
+        }
+        <div class="panel-footer"><a asp-controller="Books" asp-action="Create" class="text-link">+ Add a book</a></div>
+    </section>
+
+    <section class="panel recent-panel" aria-labelledby="recent-heading">
+        <div class="panel-heading"><div><p class="eyebrow">Borrowing activity</p><h2 id="recent-heading">Recent loans</h2></div></div>
+        @if (Model.RecentLoans.Count == 0)
+        {
+            <div class="empty-state"><h3>No loans yet</h3><p>Add a member and a book, then record your first loan.</p><a asp-controller="Loans" asp-action="Create" class="button button-secondary">Lend a book</a></div>
+        }
+        else
+        {
+            <div class="due-slip">
+                <p class="due-slip-title" aria-hidden="true">Date due</p>
+                <ol class="activity-list">
+                @foreach (var loan in Model.RecentLoans)
+                {
+                    var stampDate = loan.ReturnedOn ?? loan.DueOn;
+                    var stampKind = loan.ReturnedOn.HasValue ? "returned" : loan.IsOverdue ? "overdue" : "due";
+                    <li>
+                        <span class="date-stamp date-stamp-@stampKind">
+                            <time datetime="@stampDate.ToString("yyyy-MM-dd")">@stampDate.ToString("d MMM")</time>
+                            <small>@stampDate.ToString("yyyy")</small>
+                        </span>
+                        <div class="activity-content">
+                            <a asp-controller="Loans" asp-action="Details" asp-route-id="@loan.Id" class="record-name" aria-label="Loan of @loan.BookTitle to @loan.MemberName">@loan.BookTitle</a>
+                            <p>with @loan.MemberName</p>
+                            <span class="badge @(loan.ReturnedOn.HasValue ? "badge-muted" : loan.IsOverdue ? "badge-overdue" : "badge-loan")">@(loan.ReturnedOn.HasValue ? "Returned" : loan.IsOverdue ? "Overdue" : "On loan")</span>
+                        </div>
+                    </li>
+                }
+                </ol>
+            </div>
+        }
+        <div class="panel-footer"><a asp-controller="Loans" asp-action="Index" class="text-link">All loans <span aria-hidden="true">&#8594;</span></a></div>
+    </section>
+</div>
+
+<section class="welcome-strip" aria-label="Library member directory">
+    <div><span class="eyebrow">Note on the desk</span><h2>New face at the counter? Sign them up before you lend them a book.</h2></div>
+    <div class="row-actions"><a asp-controller="Members" asp-action="Create" class="button button-secondary">Add a member</a><a asp-controller="Members" asp-action="Index" class="text-link">View members <span aria-hidden="true">&#8594;</span></a></div>
+</section>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1120" height="790" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1120 790" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1120" height="790"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-790)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1120" height="790" style="stroke: rgb(98%,97%,95%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(98%,97%,95%); fill-rule: evenodd;"/>
+			<text x="48" y="750" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,1500) scale(1,-1)">LIBRARY DESK  /  PHASE 1</text>
+			<text x="940.583" y="750" style="font-family: Helvetica; font-size: 11px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,1500) scale(1,-1)">PROJECT EXPLANATION</text>
+			<text x="48" y="702" style="font-family: Helvetica-Bold; font-size: 33px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1404) scale(1,-1)">UML class diagram</text>
+			<text x="48" y="672" style="font-family: Helvetica; font-size: 15px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,1344) scale(1,-1)">The four library domain classes. Identity accounts and roles use a separate database.</text>
+			<path d="M 48,41 L 1072,41 Z" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<text x="48" y="18" style="font-family: Helvetica; font-size: 11px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,36) scale(1,-1)">Simple library management  |  Current implementation</text>
+			<text x="1050.594" y="18" style="font-family: Helvetica; font-size: 11px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,36) scale(1,-1)">2 / 3</text>
+			<rect x="60" y="509" width="390" height="126" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="60" y="594" width="390" height="41" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<text x="209.493" y="608" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,1216) scale(1,-1)">Category</text>
+			<text x="77" y="570" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1140) scale(1,-1)">+ Id: int</text>
+			<text x="77" y="548" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1096) scale(1,-1)">+ Name: string</text>
+			<text x="77" y="526" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1052) scale(1,-1)">+ Description: string?</text>
+			<rect x="670" y="509" width="390" height="126" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="670" y="594" width="390" height="41" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<text x="824.743" y="608" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,1216) scale(1,-1)">Member</text>
+			<text x="687" y="570" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1140) scale(1,-1)">+ Id: int</text>
+			<text x="687" y="548" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1096) scale(1,-1)">+ FullName: string</text>
+			<text x="687" y="526" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,1052) scale(1,-1)">+ Email: string</text>
+			<rect x="60" y="160" width="390" height="280" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="60" y="399" width="390" height="41" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<text x="228.75" y="413" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,826) scale(1,-1)">Book</text>
+			<text x="77" y="375" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,750) scale(1,-1)">+ Id: int</text>
+			<text x="77" y="353" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,706) scale(1,-1)">+ Title: string</text>
+			<text x="77" y="331" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,662) scale(1,-1)">+ Author: string</text>
+			<text x="77" y="309" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,618) scale(1,-1)">+ Description: string</text>
+			<text x="77" y="287" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,574) scale(1,-1)">+ Isbn: string?</text>
+			<text x="77" y="265" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,530) scale(1,-1)">+ PublishedYear: int?</text>
+			<text x="77" y="243" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,486) scale(1,-1)">+ Language: string</text>
+			<text x="77" y="221" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,442) scale(1,-1)">+ Tags: string?</text>
+			<text x="77" y="199" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,398) scale(1,-1)">+ CategoryId: int</text>
+			<text x="77" y="177" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,354) scale(1,-1)">+ /IsAvailable: bool</text>
+			<rect x="670" y="184" width="390" height="256" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="670" y="399" width="390" height="41" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(9%,40%,36%); fill-rule: evenodd;"/>
+			<text x="839.9155" y="413" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,826) scale(1,-1)">Loan</text>
+			<text x="687" y="375" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,750) scale(1,-1)">+ Id: int</text>
+			<text x="687" y="353" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,706) scale(1,-1)">+ BookId: int</text>
+			<text x="687" y="331" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,662) scale(1,-1)">+ MemberId: int</text>
+			<text x="687" y="309" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,618) scale(1,-1)">+ BorrowedOn: DateTime</text>
+			<text x="687" y="287" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,574) scale(1,-1)">+ DueOn: DateTime</text>
+			<text x="687" y="265" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,530) scale(1,-1)">+ ReturnedOn: DateTime?</text>
+			<text x="687" y="243" style="font-family: Helvetica; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,486) scale(1,-1)">+ /IsOverdue: bool</text>
+			<path d="M 670,238 L 1060,238 Z" style="stroke: rgb(72%,80%,76%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<text x="687" y="217" style="font-family: Helvetica; font-size: 13px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,434) scale(1,-1)">+ Validate(context: ValidationContext)</text>
+			<text x="687" y="197" style="font-family: Helvetica; font-size: 13px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,394) scale(1,-1)">    : IEnumerable&lt;ValidationResult&gt;</text>
+			<path d="M 255,509 L 255,440 Z" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<text x="269" y="491" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,982) scale(1,-1)">1</text>
+			<text x="269" y="447" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,894) scale(1,-1)">0..*</text>
+			<text x="179.864" y="469" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,938) scale(1,-1)">contains</text>
+			<path d="M 865,509 L 865,440 Z" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<text x="879" y="491" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,982) scale(1,-1)">1</text>
+			<text x="879" y="447" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,894) scale(1,-1)">0..*</text>
+			<text x="783.08" y="469" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,938) scale(1,-1)">has loans</text>
+			<path d="M 450,363 L 670,363 Z" style="stroke: rgb(9%,40%,36%); stroke-linecap: butt; stroke-width: 1.7;"/>
+			<text x="468" y="340" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,680) scale(1,-1)">1</text>
+			<text x="626" y="340" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,680) scale(1,-1)">0..*</text>
+			<text x="510.979" y="379" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,758) scale(1,-1)">has loan history</text>
+			<text x="477" y="290" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,580) scale(1,-1)">One book record = one</text>
+			<text x="477" y="268" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(9%,24%,23%); stroke:none;" transform="translate(0,536) scale(1,-1)">physical copy.</text>
+			<text x="477" y="219" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,438) scale(1,-1)">Many past loans. At most</text>
+			<text x="477" y="198" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,396) scale(1,-1)">one active loan.</text>
+			<text x="60" y="124" style="font-family: Helvetica; font-size: 14px;fill: rgb(9%,40%,36%); stroke:none;" transform="translate(0,248) scale(1,-1)">1 = exactly one     0..* = zero or more     + = public     ? = optional     / = calculated property</text>
+			<text x="60" y="97" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,194) scale(1,-1)">Relationship lines represent navigation properties. CategoryId, BookId, and MemberId are foreign keys.</text>
+			<text x="60" y="71" style="font-family: Helvetica; font-size: 14px;fill: rgb(32%,40%,38%); stroke:none;" transform="translate(0,142) scale(1,-1)">ReturnedOn is empty while a loan is active. IsAvailable and IsOverdue are calculated, not stored columns.</text>
+		</g>
+	</g>
+</svg>

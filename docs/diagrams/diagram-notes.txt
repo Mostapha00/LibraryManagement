@@ -1,0 +1,41 @@
+Library Desk diagram notes
+
+The diagrams describe phase 1 of the implemented project.
+Staff accounts manage the library and confirm physical returns. Reader accounts
+browse books and categories, borrow available copies, and see their own loans.
+Both roles sign up, log in, and log out. Staff sign-up requires an invitation.
+A Member is a borrower record, separate from an authentication account.
+The class diagram covers library domain classes. ASP.NET Core Identity accounts
+and roles live in the separate accounts.db database and are not shown in that diagram.
+Reader borrowing uses MyLoansController. The first successful loan creates a new
+Member and a ReaderMembership linking that member to the signed-in account ID.
+It does not connect accounts to existing members by email. Borrowing dates are
+set on the server, with a 14-day loan period. Readers cannot see others' loans.
+The existing diagram images show the original staff workflow and core library
+classes. They do not yet show the ReaderMembership link or reader borrowing flow.
+
+Each Book record represents one physical copy.
+A Category contains zero or more Books. Each Book has exactly one Category.
+A Book has zero or more historical Loans. Each Loan has exactly one Book.
+A Member has zero or more Loans. Each Loan has exactly one Member.
+Only one active Loan is permitted per copy. ReturnedOn = null means active.
+Book.IsAvailable and Loan.IsOverdue are calculated, not stored database columns.
+Book.IsAvailable is true when no active loan exists for the copy.
+Loan.IsOverdue is true when ReturnedOn is null and DueOn is before today.
+Relationship lines represent navigation properties, which are omitted from the boxes.
+Loan implements IValidatableObject. CRUD operations are controller actions.
+Category names are unique. ISBN and member email do not have unique constraints.
+Only active loan dates can be edited. Repeated returns keep the first return date.
+An active loan must be returned before its history can be deleted.
+
+Phase 2 is planned only. The future chatbot would ask for reading preferences,
+recommend existing catalogue books, and explain stored book information.
+No chatbot class, service, external provider, or API is currently implemented.
+
+Source: Models/Category.cs, Models/Book.cs, Models/Member.cs, Models/Loan.cs,
+Data/ApplicationDbContext.cs, Controllers, Program.cs, docs/phase-plan.md.
+
+Files: SVG is editable vector artwork. PNG is suitable for reports and slides.
+MMD contains editable Mermaid diagram source. PDF combines all three pages.
+Regenerate with: py scripts/create_diagrams.py
+Dependencies: reportlab, pypdf, and Poppler's pdftoppm command.

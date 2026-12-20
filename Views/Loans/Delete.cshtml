@@ -1,0 +1,25 @@
+@model Loan
+@{
+    ViewData["Title"] = "Delete loan history";
+}
+<div class="page-heading"><div><p class="eyebrow">The circulation desk</p><h1>Tear up this slip?</h1><p class="muted lead">Removing a loan erases it from the reading record. The book and the member stay.</p></div></div>
+<section class="panel form-panel danger-card">
+    <partial name="_Summary" model="Model" />
+    @if (!Model.ReturnedOn.HasValue)
+    {
+        <p class="notice notice-error">This copy is still out. Check it back in before deleting its loan history.</p>
+        <p><a asp-action="Return" asp-route-id="@Model.Id">Check this book back in <span aria-hidden="true">&rarr;</span></a></p>
+    }
+    else
+    {
+        <p class="notice notice-warn">This permanently deletes the record of this loan. The book and member remain in the library.</p>
+    }
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+        <div class="form-actions">
+            <button type="submit" class="button button-danger" disabled="@(!Model.ReturnedOn.HasValue)">Delete loan history</button>
+            <a class="button button-secondary" asp-action="Details" asp-route-id="@Model.Id">Keep it</a>
+        </div>
+    </form>
+</section>

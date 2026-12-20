@@ -1,0 +1,154 @@
+{
+  "Categories": [
+    {
+      "Id": 1,
+      "Name": "Classics",
+      "Description": "Novels about people, society and relationships."
+    },
+    {
+      "Id": 2,
+      "Name": "Mystery",
+      "Description": "Detective stories and puzzling cases."
+    },
+    {
+      "Id": 3,
+      "Name": "Fantasy",
+      "Description": "Imagined worlds and unusual adventures."
+    },
+    {
+      "Id": 4,
+      "Name": "Adventure",
+      "Description": "Journeys, exploration and discovery."
+    },
+    {
+      "Id": 5,
+      "Name": "Science fiction",
+      "Description": "Stories about science, invention and possible futures."
+    }
+  ],
+  "Books": [
+    {
+      "Id": 1,
+      "Title": "Pride and Prejudice",
+      "Author": "Jane Austen",
+      "Description": "Elizabeth Bennet navigates family expectations, first impressions and her changing understanding of Mr Darcy in a story about love and social class.",
+      "PublishedYear": 1813,
+      "Language": "English",
+      "Tags": "relationships, family, society",
+      "CategoryId": 1
+    },
+    {
+      "Id": 2,
+      "Title": "The Adventures of Sherlock Holmes",
+      "Author": "Arthur Conan Doyle",
+      "Description": "A collection of cases in which Sherlock Holmes and Dr Watson investigate unusual mysteries through observation and deduction.",
+      "PublishedYear": 1892,
+      "Language": "English",
+      "Tags": "detective, short stories, puzzles",
+      "CategoryId": 2
+    },
+    {
+      "Id": 3,
+      "Title": "Alice's Adventures in Wonderland",
+      "Author": "Lewis Carroll",
+      "Description": "Alice follows a rabbit into a strange world of talking animals, impossible rules and playful questions about identity.",
+      "PublishedYear": 1865,
+      "Language": "English",
+      "Tags": "imagination, wordplay, adventure",
+      "CategoryId": 3
+    },
+    {
+      "Id": 4,
+      "Title": "Twenty Thousand Leagues Under the Seas",
+      "Author": "Jules Verne",
+      "Description": "Professor Aronnax and his companions travel aboard Captain Nemo's submarine, discovering the oceans while trying to understand their mysterious host.",
+      "PublishedYear": 1870,
+      "Language": "French",
+      "Tags": "ocean, exploration, submarines",
+      "CategoryId": 4
+    },
+    {
+      "Id": 5,
+      "Title": "Frankenstein",
+      "Author": "Mary Shelley",
+      "Description": "Victor Frankenstein creates a living being and struggles with the consequences of abandoning it. The novel explores responsibility, loneliness and the limits of ambition.",
+      "PublishedYear": 1818,
+      "Language": "English",
+      "Tags": "science, responsibility, isolation",
+      "CategoryId": 5
+    },
+    {
+      "Id": 6,
+      "Title": "A Study in Scarlet",
+      "Author": "Arthur Conan Doyle",
+      "Description": "Dr Watson meets Sherlock Holmes and joins his investigation of a puzzling death. Their first case links events in London to a much older story.",
+      "PublishedYear": 1887,
+      "Language": "English",
+      "Tags": "detective, investigation, friendship",
+      "CategoryId": 2
+    },
+    {
+      "Id": 7,
+      "Title": "Jane Eyre",
+      "Author": "Charlotte Bronte",
+      "Description": "An orphan grows into an independent governess and faces difficult choices about love, conscience and the life she wants to lead.",
+      "PublishedYear": 1847,
+      "Language": "English",
+      "Tags": "independence, relationships, identity",
+      "CategoryId": 1
+    },
+    {
+      "Id": 8,
+      "Title": "The Time Machine",
+      "Author": "H. G. Wells",
+      "Description": "An inventor travels far into the future and encounters two very different societies. His journey raises questions about progress and social division.",
+      "PublishedYear": 1895,
+      "Language": "English",
+      "Tags": "time travel, invention, society",
+      "CategoryId": 5
+    }
+  ],
+  "Members": [
+    {
+      "Id": 1,
+      "FullName": "Ines Gharbi",
+      "Email": "ines@example.com"
+    },
+    {
+      "Id": 2,
+      "FullName": "Adam Ben Ali",
+      "Email": "adam@example.com"
+    },
+    {
+      "Id": 3,
+      "FullName": "Nour Jaziri",
+      "Email": "nour@example.com"
+    }
+  ],
+  "Loans": [
+    {
+      "Id": 1,
+      "BookId": 1,
+      "MemberId": 1,
+      "BorrowedOn": "2026-11-01T00:00:00",
+      "DueOn": "2026-11-15T00:00:00",
+      "ReturnedOn": null
+    },
+    {
+      "Id": 2,
+      "BookId": 2,
+      "MemberId": 2,
+      "BorrowedOn": "2026-11-10T00:00:00",
+      "DueOn": "2026-11-24T00:00:00",
+      "ReturnedOn": null
+    },
+    {
+      "Id": 3,
+      "BookId": 3,
+      "MemberId": 3,
+      "BorrowedOn": "2026-11-02T00:00:00",
+      "DueOn": "2026-11-16T00:00:00",
+      "ReturnedOn": "2026-11-10T00:00:00"
+    }
+  ]
+}

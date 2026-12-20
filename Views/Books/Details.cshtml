@@ -1,0 +1,134 @@
+@model Book
+@{
+    ViewData["Title"] = Model.Title;
+    var isStaff = User.IsInRole(AuthRoles.Staff);
+    var summary = new BookSummary { Id = Model.Id, Title = Model.Title, Author = Model.Author, CategoryName = Model.Category?.Name ?? "Unsorted", IsAvailable = Model.IsAvailable, CoverImagePath = Model.CoverImagePath };
+    Func<string?, string> code = s => string.IsNullOrWhiteSpace(s) ? "---" : new string(s.Where(char.IsLetter).Take(3).ToArray()).ToUpperInvariant().PadRight(3, '-');
+    var surname = Model.Author.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
+    var callNumber = $"{code(Model.Category?.Name)} {code(surname)} {Model.PublishedYear}".Trim();
+    var tags = (Model.Tags ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var history = isStaff ? Model.Loans.OrderByDescending(l => l.BorrowedOn).ThenByDescending(l => l.Id).ToList() : new List<Loan>();
+    var current = history.FirstOrDefault(l => !l.ReturnedOn.HasValue);
+}
+<div class="book-hero">
+    <div class="book-stage" data-book-stage>
+        <div class="book-3d">
+            <div class="book-inside" aria-hidden="true">
+                <span class="ex-libris">Ex libris<br /><b>Library Desk</b></span>
+                <span class="inside-title">@Model.Title</span>
+                <span class="inside-rule"></span>
+                <span class="inside-author">@Model.Author</span>
+                <span class="inside-meta">@(Model.Language + (Model.PublishedYear.HasValue ? $" · {Model.PublishedYear}" : ""))</span>
+                <span class="inside-call">@callNumber</span>
+            </div>
+            <div class="book-front">
+                <partial name="_BookCover" model="summary" view-data='new ViewDataDictionary(ViewData) { ["CoverSize"] = "lg" }' />
+                <span class="endpaper" aria-hidden="true"></span>
+            </div>
+        </div>
+        <span class="stage-stamp @(Model.IsAvailable ? "stage-stamp-in" : "stage-stamp-out")" aria-hidden="true">@(Model.IsAvailable ? "On the shelf" : "Out on loan")</span>
+        <button type="button" class="open-book" data-open-book aria-pressed="false" hidden>Open the book</button>
+    </div>
+    <div class="book-info">
+        <p class="eyebrow">Call number &middot; @callNumber</p>
+        <h1 class="title-underline">@Model.Title</h1>
+        <p class="byline">by <strong>@Model.Author</strong>@if (Model.PublishedYear.HasValue) {<text>, @Model.PublishedYear</text>}</p>
+        <blockquote class="jacket">
+            <span class="jacket-label">From the jacket</span>
+            <p>@Model.Description</p>
+        </blockquote>
+        @if (isStaff && current != null)
+        {
+            <p class="whereabouts">
+                Currently with <a asp-controller="Members" asp-action="Details" asp-route-id="@current.MemberId">@current.Member?.FullName</a>,
+                due back <time datetime="@current.DueOn.ToString("yyyy-MM-dd")">@current.DueOn.ToString("d MMMM")</time>@(current.IsOverdue ? " (running late)" : "").
+            </p>
+        }
+        <div class="row-actions hero-actions">
+            @if (isStaff && Model.IsAvailable)
+            {
+                <a class="button" asp-controller="Loans" asp-action="Create" asp-route-bookId="@Model.Id">Lend this book</a>
+            }
+            else if (isStaff && current != null)
+            {
+                <a class="button" asp-controller="Loans" asp-action="Return" asp-route-id="@current.Id">Check it back in</a>
+            }
+            else if (!isStaff && Model.IsAvailable)
+            {
+                <a class="button" asp-controller="MyLoans" asp-action="Borrow" asp-route-bookId="@Model.Id">Borrow this book</a>
+            }
+            @if (isStaff)
+            {
+                <a class="button button-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit details</a>
+            }
+            <a class="text-link" asp-action="Index"><span aria-hidden="true">&larr;</span> Back to the catalogue</a>
+        </div>
+        @if (!isStaff)
+        {
+            <p class="reader-note">@(Model.IsAvailable ? "You can borrow this copy for 14 days." : "This copy is currently on loan. It will be available when library staff confirm its return.") View your due dates in <a asp-controller="MyLoans" asp-action="Index">My loans</a>. Bring borrowed books back to library staff to record a return.</p>
+        }
+    </div>
+</div>
+
+<div class="detail-columns @(isStaff ? "" : "detail-columns-reader")">
+    <section class="panel catalogue-card" aria-labelledby="card-heading">
+        <div class="panel-heading"><div><p class="eyebrow">Index card</p><h2 id="card-heading">Catalogue entry</h2></div></div>
+        <dl class="detail-grid">
+            <div><dt>Availability</dt><dd><span class="badge @(Model.IsAvailable ? "badge-available" : "badge-loan")">@(Model.IsAvailable ? "Available" : "On loan")</span></dd></div>
+            <div><dt>Author</dt><dd>@Model.Author</dd></div>
+            <div><dt>Category</dt><dd><a asp-controller="Categories" asp-action="Details" asp-route-id="@Model.CategoryId">@Model.Category?.Name</a></dd></div>
+            <div><dt>ISBN</dt><dd class="mono">@(string.IsNullOrWhiteSpace(Model.Isbn) ? "Not recorded" : Model.Isbn)</dd></div>
+            <div><dt>Publication year</dt><dd>@(Model.PublishedYear?.ToString() ?? "Not recorded")</dd></div>
+            <div><dt>Language</dt><dd>@Model.Language</dd></div>
+            <div><dt>Themes</dt><dd>
+                @if (tags.Length == 0)
+                {
+                    <span>Not recorded</span>
+                }
+                else
+                {
+                    <span class="tag-list">@foreach (var tag in tags) {<span class="tag">@tag</span>}</span>
+                }
+            </dd></div>
+        </dl>
+        @if (isStaff)
+        {
+            <div class="form-actions quiet-actions">
+                <a class="danger-link" asp-action="Delete" asp-route-id="@Model.Id">Remove this book from the catalogue</a>
+            </div>
+        }
+    </section>
+
+    @if (isStaff)
+    {
+    <section class="panel" aria-labelledby="book-loans-heading">
+        <div class="panel-heading"><div><p class="eyebrow">Pocket slip</p><h2 id="book-loans-heading">Who has read it</h2></div><span class="count-chip">@history.Count @(history.Count == 1 ? "loan" : "loans")</span></div>
+        @if (history.Count == 0)
+        {
+            <div class="empty-state"><p>Nobody has borrowed this copy yet. It's waiting for its first reader.</p></div>
+        }
+        else
+        {
+            <div class="table-wrap slip-wrap">
+                <table class="data-table slip-table">
+                    <caption class="visually-hidden">Loan history for this copy</caption>
+                    <thead><tr><th scope="col">Date due</th><th scope="col">Reader</th><th scope="col">Borrowed</th><th scope="col">Returned</th><th scope="col"><span class="visually-hidden">Loan</span></th></tr></thead>
+                    <tbody>
+                    @foreach (var loan in history)
+                    {
+                        var kind = loan.ReturnedOn.HasValue ? "returned" : loan.IsOverdue ? "overdue" : "due";
+                        <tr>
+                            <td><span class="ink-stamp ink-@kind"><time datetime="@loan.DueOn.ToString("yyyy-MM-dd")">@loan.DueOn.ToString("d MMM yyyy")</time></span></td>
+                            <th scope="row"><a asp-controller="Members" asp-action="Details" asp-route-id="@loan.MemberId">@loan.Member?.FullName</a></th>
+                            <td>@loan.BorrowedOn.ToString("d MMM yyyy")</td>
+                            <td>@if (loan.ReturnedOn.HasValue) { @loan.ReturnedOn.Value.ToString("d MMM yyyy") } else { <span class="badge @(loan.IsOverdue ? "badge-overdue" : "badge-loan")">@(loan.IsOverdue ? "Overdue" : "Still out")</span> }</td>
+                            <td><a asp-controller="Loans" asp-action="Details" asp-route-id="@loan.Id" aria-label="View loan of @Model.Title to @loan.Member?.FullName">Slip <span aria-hidden="true">&rarr;</span></a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+    }
+</div>

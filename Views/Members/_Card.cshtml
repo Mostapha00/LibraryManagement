@@ -1,0 +1,22 @@
+@model Member
+@* A reader's library card. Decorative copy of facts that are also printed on the page. *@
+@{
+    var initials = string.Concat((Model.FullName ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+}
+<div class="library-card tone-@(Model.Id % 6)" aria-hidden="true">
+    <div class="library-card-head">
+        <span>Library Desk</span>
+        <span>Reader's card</span>
+    </div>
+    <div class="library-card-body">
+        <span class="avatar avatar-lg" data-preview-initials>@(string.IsNullOrEmpty(initials) ? "?" : initials)</span>
+        <div>
+            <strong data-preview-fullname>@(string.IsNullOrWhiteSpace(Model.FullName) ? "Reader's name" : Model.FullName)</strong>
+            <span class="library-card-email" data-preview-email>@(string.IsNullOrWhiteSpace(Model.Email) ? "reader@example.com" : Model.Email)</span>
+        </div>
+    </div>
+    <div class="library-card-foot">
+        <span class="barcode barcode-@(Model.Id % 4)"></span>
+        <span class="mono">@(Model.Id > 0 ? $"LD-{Model.Id:D4}" : "LD-NEW")</span>
+    </div>
+</div>

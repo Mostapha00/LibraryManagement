@@ -1,0 +1,90 @@
+@model Category
+@{
+    ViewData["Title"] = Model.Name;
+    var isStaff = User.IsInRole(AuthRoles.Staff);
+    var books = Model.Books.OrderBy(b => b.Title).ToList();
+    var outCount = books.Count(b => !b.IsAvailable);
+    Func<string, string> initials = name => string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Category</p>
+        <h1>@Model.Name</h1>
+        <p class="muted lead">@(string.IsNullOrWhiteSpace(Model.Description) ? (isStaff ? "No description yet. Add one so readers know what lives here." : "Browse the books in this category.") : Model.Description)</p>
+    </div>
+    <div class="row-actions">
+        @if (isStaff)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="button">Edit category</a>
+        }
+        <a asp-action="Index" class="button button-secondary">All categories</a>
+    </div>
+</div>
+
+<section class="panel shelf-panel" aria-labelledby="section-shelf">
+    <div class="panel-heading">
+        <div><p class="eyebrow">This drawer</p><h2 id="section-shelf">Books in this category</h2></div>
+        <span class="count-chip">@books.Count on file &middot; @outCount out</span>
+    </div>
+    @if (books.Count == 0)
+    {
+        <div class="empty-state">
+            <p>No books for this category yet.</p>
+            @if (isStaff)
+            {
+                <a asp-controller="Books" asp-action="Create" class="button button-secondary">Add a book</a>
+            }
+        </div>
+    }
+    else
+    {
+        <ul class="shelf">
+            @foreach (var book in books)
+            {
+                var status = book.IsAvailable ? "available" : "out on loan";
+                <li>
+                    <a class="spine spine-tone-@(book.Id % 6) spine-h-@((book.Id * 7) % 4) spine-w-@((book.Id * 5) % 3) @(book.IsAvailable ? "" : "spine-out")"
+                       asp-controller="Books" asp-action="Details" asp-route-id="@book.Id"
+                       title="@book.Title by @book.Author, @status" aria-label="@book.Title by @book.Author, @status">
+                        <span class="spine-title">@book.Title</span>
+                        <span class="spine-mark">@(book.IsAvailable ? initials(book.Author) : "OUT")</span>
+                    </a>
+                </li>
+            }
+            <li class="bookend" aria-hidden="true"></li>
+        </ul>
+        <div class="table-wrap">
+            <table class="data-table">
+                <caption class="visually-hidden">Books in @Model.Name</caption>
+                <thead><tr><th scope="col">Book</th><th scope="col">Author</th><th scope="col">Availability</th>@if (!isStaff) {<th scope="col">Borrow</th>}</tr></thead>
+                <tbody>
+                @foreach (var book in books)
+                {
+                    <tr>
+                        <th scope="row"><a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id">@book.Title</a></th>
+                        <td>@book.Author</td>
+                        <td><span class="badge @(book.IsAvailable ? "badge-available" : "badge-loan")">@(book.IsAvailable ? "Available" : "On loan")</span></td>
+                        @if (!isStaff)
+                        {
+                            <td>
+                                @if (book.IsAvailable)
+                                {
+                                    <a class="button button-small" asp-controller="MyLoans" asp-action="Borrow" asp-route-bookId="@book.Id" aria-label="Borrow @book.Title">Borrow</a>
+                                }
+                                else
+                                {
+                                    <span class="muted">Unavailable</span>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+@if (isStaff)
+{
+    <p class="quiet-actions"><a asp-action="Delete" asp-route-id="@Model.Id" class="danger-link">Delete this category</a></p>
+}

@@ -1,0 +1,36 @@
+@model Book
+@{
+    ViewData["Title"] = "Delete book";
+    var summary = new BookSummary { Id = Model.Id, Title = Model.Title, Author = Model.Author, CategoryName = Model.Category?.Name ?? "Unsorted", IsAvailable = Model.IsAvailable, CoverImagePath = Model.CoverImagePath };
+}
+<div class="page-heading"><div><p class="eyebrow">The catalogue</p><h1>Remove this book?</h1><p class="muted lead">Taking a copy out of the catalogue can't be undone.</p></div></div>
+<div class="form-with-preview">
+    <section class="panel form-panel danger-card">
+        <dl class="detail-grid">
+            <div><dt>Title</dt><dd>@Model.Title</dd></div>
+            <div><dt>Author</dt><dd>@Model.Author</dd></div>
+            <div><dt>Category</dt><dd>@Model.Category?.Name</dd></div>
+            <div><dt>Loan records</dt><dd>@Model.Loans.Count</dd></div>
+        </dl>
+        @if (Model.Loans.Count > 0)
+        {
+            <p class="notice notice-error">This book has a borrowing history. Check in any active loan and remove its history first, so no reader's record goes missing.</p>
+            <p><a asp-action="Details" asp-route-id="@Model.Id">See who has borrowed it <span aria-hidden="true">&rarr;</span></a></p>
+        }
+        else
+        {
+            <p class="notice notice-warn">Deleting removes this copy and its catalogue details for good.</p>
+        }
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+            <div class="form-actions">
+                <button type="submit" class="button button-danger" disabled="@(Model.Loans.Count > 0)">Delete book</button>
+                <a class="button button-secondary" asp-action="Details" asp-route-id="@Model.Id">Keep it</a>
+            </div>
+        </form>
+    </section>
+    <aside class="preview-pane" aria-hidden="true">
+        <div class="cover-leaving"><partial name="_BookCover" model="summary" view-data='new ViewDataDictionary(ViewData) { ["CoverSize"] = "lg" }' /></div>
+    </aside>
+</div>

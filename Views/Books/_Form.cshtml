@@ -1,0 +1,77 @@
+@model Book
+<div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+<fieldset class="form-group">
+    <legend><span class="step-no" aria-hidden="true">1</span> The title page</legend>
+    <div class="form-grid">
+        <div class="form-field field-wide">
+            <label asp-for="Title"></label>
+            <input asp-for="Title" required maxlength="150" placeholder="e.g. The Wind in the Willows" />
+            <span asp-validation-for="Title"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Author"></label>
+            <input asp-for="Author" required maxlength="100" placeholder="e.g. Kenneth Grahame" />
+            <span asp-validation-for="Author"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="CategoryId"></label>
+            <select asp-for="CategoryId" asp-items="ViewBag.CategoryId" required><option value="">Choose a category</option></select>
+            <span asp-validation-for="CategoryId"></span>
+        </div>
+    </div>
+</fieldset>
+<fieldset class="form-group">
+    <legend><span class="step-no" aria-hidden="true">2</span> The small print</legend>
+    <div class="form-grid">
+        <div class="form-field field-wide">
+            <label asp-for="Description"></label>
+            <textarea asp-for="Description" rows="5" required maxlength="1500" placeholder="What would you write on the back cover?" data-char-count></textarea>
+            <span asp-validation-for="Description"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Isbn"></label>
+            <input asp-for="Isbn" maxlength="20" placeholder="Optional" />
+            <span asp-validation-for="Isbn"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="PublishedYear"></label>
+            <input asp-for="PublishedYear" type="number" min="1" max="2100" placeholder="Optional" />
+            <span asp-validation-for="PublishedYear"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Language"></label>
+            <input asp-for="Language" required maxlength="40" list="language-ideas" />
+            <datalist id="language-ideas"><option value="English"></option><option value="French"></option><option value="Arabic"></option><option value="Spanish"></option><option value="German"></option></datalist>
+            <span asp-validation-for="Language"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Tags"></label>
+            <input asp-for="Tags" maxlength="200" placeholder="friendship, adventure, rivers" />
+            <small>Separate themes with commas.</small>
+            <span asp-validation-for="Tags"></span>
+        </div>
+    </div>
+</fieldset>
+<fieldset class="form-group">
+    <legend><span class="step-no" aria-hidden="true">3</span> The cover</legend>
+    <div class="form-grid">
+        <div class="form-field field-wide">
+            <label for="coverPhoto">Cover photo</label>
+            <input type="file" id="coverPhoto" name="coverPhoto" class="photo-input" accept="@LibraryManagement.Data.CoverImageStore.Accept" data-photo-input />
+            <label class="photo-drop" for="coverPhoto" data-photo-drop>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4V7Z" /><circle cx="12" cy="13" r="4" /></svg>
+                <span><strong data-photo-name>@(string.IsNullOrEmpty(Model.CoverImagePath) ? "Choose a photo of the cover" : "Choose a new photo to replace this cover")</strong>
+                <small>JPEG, PNG, WebP or GIF, up to 5 MB. Large photos are shrunk before upload.</small></span>
+            </label>
+            @Html.ValidationMessage("coverPhoto")
+            @if (Model.Id > 0 && !string.IsNullOrEmpty(Model.CoverImagePath))
+            {
+                <label class="check-line"><input type="checkbox" name="removeCoverPhoto" value="true" data-photo-remove /> Remove the photo and use a drawn cover</label>
+            }
+            else
+            {
+                <small>No photo? The cover is drawn from the title and author.</small>
+            }
+        </div>
+    </div>
+</fieldset>

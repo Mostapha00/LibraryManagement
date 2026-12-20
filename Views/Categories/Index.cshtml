@@ -1,0 +1,68 @@
+@model IReadOnlyList<Category>
+@{
+    ViewData["Title"] = "Categories";
+    var isStaff = User.IsInRole(AuthRoles.Staff);
+    var totalBooks = Model.Sum(c => c.Books.Count);
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Sections of the library</p>
+        <h1>Categories</h1>
+        <p class="muted lead">@(Model.Count == 0 ? (isStaff ? "No sections yet. Make the first drawer, then fill it with books." : "No categories have been added yet.") : $"{Model.Count} drawers holding {totalBooks} {(totalBooks == 1 ? "book" : "books")}. Open one to see what's inside.")</p>
+    </div>
+    @if (isStaff)
+    {
+        <a asp-action="Create" class="button"><span aria-hidden="true">+</span> Add category</a>
+    }
+</div>
+@if (Model.Count == 0)
+{
+    <section class="panel empty-state">
+        <h2>No categories yet</h2>
+        <p>Categories organize the catalogue into subjects such as Fiction, Poetry, and History.</p>
+        @if (isStaff)
+        {
+            <a asp-action="Create" class="button">Add category</a>
+        }
+    </section>
+}
+else
+{
+    <table class="card-table drawer-cards">
+        <caption class="visually-hidden">Categories and their books</caption>
+        <thead><tr><th scope="col">Name</th><th scope="col">Description</th><th scope="col">Books</th><th scope="col">Actions</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            var spines = item.Books.OrderBy(b => b.Id).Take(14).ToList();
+            <tr>
+                <th scope="row">
+                    <span class="label-holder"><a class="label-card" asp-action="Details" asp-route-id="@item.Id">@item.Name</a></span>
+                </th>
+                <td class="col-desc">@(string.IsNullOrWhiteSpace(item.Description) ? "No description yet." : item.Description)</td>
+                <td class="col-count">
+                    <span class="mini-shelf" aria-hidden="true">
+                        @foreach (var b in spines)
+                        {
+                            <i class="mini-spine tone-@(b.Id % 6) mini-h-@((b.Id * 7) % 4)"></i>
+                        }
+                        @if (spines.Count == 0)
+                        {
+                            <i class="mini-empty">empty</i>
+                        }
+                    </span>
+                    <span class="count-text">@item.Books.Count @(item.Books.Count == 1 ? "book" : "books")</span>
+                </td>
+                <td class="col-actions"><div class="row-actions">
+                    <a asp-action="Details" asp-route-id="@item.Id" aria-label="Details for @item.Name">Open</a>
+                    @if (isStaff)
+                    {
+                        <a asp-action="Edit" asp-route-id="@item.Id" aria-label="Edit @item.Name">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" aria-label="Delete @item.Name" class="danger-link">Delete</a>
+                    }
+                </div></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

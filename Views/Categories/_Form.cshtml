@@ -1,0 +1,6 @@
+@model Category
+<div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+<div class="form-grid">
+    <div class="form-field field-wide"><label asp-for="Name"></label><input asp-for="Name" type="text" maxlength="60" required placeholder="e.g. Poetry" /><span asp-validation-for="Name"></span></div>
+    <div class="form-field field-wide"><label asp-for="Description"></label><textarea asp-for="Description" maxlength="250" rows="4" placeholder="A line for the drawer label: what will readers find here?"></textarea><span asp-validation-for="Description"></span></div>
+</div>

@@ -1,0 +1,19 @@
+@model Book
+@{
+    ViewData["Title"] = "Add book";
+    var preview = new BookSummary { Id = 0, Title = string.IsNullOrWhiteSpace(Model.Title) ? "Your book's title" : Model.Title, Author = string.IsNullOrWhiteSpace(Model.Author) ? "The author" : Model.Author, CategoryName = "Category", IsAvailable = true };
+}
+<div class="page-heading"><div><p class="eyebrow">The catalogue</p><h1>Add a book</h1><p class="muted lead">One record is one physical copy. Fill in what's on the title page and add a photo of the cover, or let the cover draw itself.</p></div></div>
+<div class="form-with-preview">
+    <form asp-action="Create" method="post" enctype="multipart/form-data" class="panel form-panel" data-cover-form>
+        <partial name="_Form" model="Model" />
+        <div class="form-actions">
+            <button type="submit" class="button">Add to the catalogue</button>
+            <a class="button button-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+    <aside class="preview-pane" aria-label="Cover preview" data-retone>
+        <p class="preview-label">How it will look on the shelf</p>
+        <partial name="_BookCover" model="preview" view-data='new ViewDataDictionary(ViewData) { ["CoverSize"] = "lg" }' />
+    </aside>
+</div>

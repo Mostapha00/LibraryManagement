@@ -1,0 +1,116 @@
+@model Member
+@{
+    ViewData["Title"] = Model.FullName;
+    var loans = Model.Loans.OrderByDescending(l => l.BorrowedOn).ThenByDescending(l => l.Id).ToList();
+    var active = loans.Count(l => !l.ReturnedOn.HasValue);
+    var late = loans.Count(l => l.IsOverdue);
+    var firstName = Model.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? Model.FullName;
+    var lateLoans = loans.Where(l => l.IsOverdue).ToList();
+    string? reminder = null;
+    if (lateLoans.Count > 0)
+    {
+        var titles = string.Join("\n", lateLoans.Select(l => $"  • {l.Book?.Title} (due {l.DueOn:d MMMM})"));
+        var body = $"Hi {firstName},\n\nJust a friendly note from Library Desk. {(lateLoans.Count == 1 ? "This book was" : "These books were")} due back a little while ago:\n\n{titles}\n\nNo stress, whenever you can bring {(lateLoans.Count == 1 ? "it" : "them")} in, the next reader will be very happy.\n\nHappy reading!";
+        reminder = $"mailto:{Model.Email}?subject={Uri.EscapeDataString("A gentle reminder from Library Desk")}&body={Uri.EscapeDataString(body)}";
+    }
+    var firstLoan = loans.LastOrDefault();
+    var favouriteTitle = loans.GroupBy(l => l.Book?.Title).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault();
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Card No. LD-@Model.Id.ToString("D4")</p>
+        <h1>@Model.FullName</h1>
+        <p class="muted lead">
+            @if (loans.Count == 0)
+            {
+                @:@firstName hasn't borrowed anything yet. Maybe today's the day.
+            }
+            else if (late > 0)
+            {
+                @:@firstName has @late @(late == 1 ? "book" : "books") running late. A gentle nudge might help.
+            }
+            else if (active > 0)
+            {
+                @:@firstName is reading @active @(active == 1 ? "book" : "books") from the library right now.
+            }
+            else
+            {
+                @:All of @firstName's books are back on the shelf. Thank you, @firstName.
+            }
+        </p>
+    </div>
+    <div class="row-actions">
+        @if (reminder != null)
+        {
+            <a href="@reminder" class="button button-reminder">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18v12H3z" /><path d="m3 7 9 6 9-6" /></svg>
+                Write a reminder
+            </a>
+        }
+        <a asp-controller="Loans" asp-action="Create" class="button">Lend a book</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="button button-secondary">Edit member</a>
+    </div>
+</div>
+
+<div class="member-hero">
+    <div class="flip-card" data-flip-card>
+        <div class="flip-inner">
+            <div class="flip-face flip-front"><partial name="_Card" model="Model" /></div>
+            <div class="flip-face flip-back" aria-hidden="true">
+                <div class="library-card library-card-back tone-@(Model.Id % 6)">
+                    <span class="mag-stripe"></span>
+                    <div class="back-lines">
+                        <span>First loan <b>@(firstLoan?.BorrowedOn.ToString("MMMM yyyy") ?? "not yet")</b></span>
+                        <span>Books borrowed <b>@loans.Count</b></span>
+                        <span>Most loved <b>@(favouriteTitle ?? "still deciding")</b></span>
+                    </div>
+                    <span class="signature-line"><span class="signature">@Model.FullName</span></span>
+                    <small>If found, please return to the Library Desk front desk.</small>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="flip-button" data-flip-button aria-pressed="false" hidden>Turn the card over</button>
+    </div>
+    <div class="member-facts">
+        <dl class="detail-grid">
+            <div><dt>Full name</dt><dd>@(Model.FullName ?? "Not provided")</dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:@Model.Email">@(Model.Email ?? "Not provided")</a></dd></div>
+        </dl>
+        <ul class="tally" aria-label="Borrowing totals">
+            <li><strong>@loans.Count</strong><span>borrowed in total</span></li>
+            <li><strong>@active</strong><span>at home now</span></li>
+            <li class="@(late > 0 ? "tally-late" : "")"><strong>@late</strong><span>running late</span></li>
+        </ul>
+    </div>
+</div>
+
+<section class="panel" aria-labelledby="history-heading">
+    <div class="panel-heading"><div><p class="eyebrow">Reading record</p><h2 id="history-heading">Borrowing history</h2></div><a asp-controller="Loans" asp-action="Index" class="text-link">All loans <span aria-hidden="true">&rarr;</span></a></div>
+    @if (loans.Count == 0)
+    {
+        <div class="empty-state"><p>No loans for this member yet.</p></div>
+    }
+    else
+    {
+        <div class="table-wrap slip-wrap">
+            <table class="data-table slip-table">
+                <caption class="visually-hidden">Books borrowed by @Model.FullName</caption>
+                <thead><tr><th scope="col">Date due</th><th scope="col">Book</th><th scope="col">Borrowed</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Details</span></th></tr></thead>
+                <tbody>
+                @foreach (var loan in loans)
+                {
+                    var kind = loan.ReturnedOn.HasValue ? "returned" : loan.IsOverdue ? "overdue" : "due";
+                    <tr>
+                        <td><span class="ink-stamp ink-@kind"><time datetime="@loan.DueOn.ToString("yyyy-MM-dd")">@loan.DueOn.ToString("d MMM yyyy")</time></span></td>
+                        <th scope="row"><a asp-controller="Books" asp-action="Details" asp-route-id="@loan.BookId">@loan.Book?.Title</a></th>
+                        <td>@loan.BorrowedOn.ToString("d MMM yyyy")</td>
+                        <td><span class="badge @(loan.ReturnedOn.HasValue ? "badge-muted" : loan.IsOverdue ? "badge-overdue" : "badge-loan")">@(loan.ReturnedOn.HasValue ? "Returned" : loan.IsOverdue ? "Overdue" : "On loan")</span></td>
+                        <td><a asp-controller="Loans" asp-action="Details" asp-route-id="@loan.Id" aria-label="Loan details for @loan.Book?.Title">Slip <span aria-hidden="true">&rarr;</span></a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+<p class="quiet-actions"><a asp-action="Index" class="text-link"><span aria-hidden="true">&larr;</span> Back to members</a> <a asp-action="Delete" asp-route-id="@Model.Id" class="danger-link">Delete this member</a></p>

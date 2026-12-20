@@ -1,0 +1,24 @@
+@model BookSummary
+@*
+    A book cover. With an uploaded photo it shows the photo; without one it draws a cover
+    from type, colour and a pattern chosen from the book's id.
+    Purely decorative (aria-hidden); the same information is always printed next to it.
+*@
+@{
+    var size = ViewData["CoverSize"] as string ?? "md";
+    var tone = Model.Id > 0 ? Model.Id % 6 : 0;
+    var hasPhoto = !string.IsNullOrEmpty(Model.CoverImagePath);
+    // Large covers sit near the top of the page, so they load straight away; the catalogue's
+    // small covers load as they scroll into view.
+    var loading = size == "lg" ? "eager" : "lazy";
+}
+<div class="cover cover-@size tone-@tone @(hasPhoto ? "has-photo" : "") @(Model.IsAvailable ? "" : "is-out")" aria-hidden="true" data-cover>
+    @if (hasPhoto)
+    {
+        <img class="cover-photo" src="@Model.CoverImagePath" alt="" loading="@loading" decoding="async" data-cover-photo />
+    }
+    <span class="cover-category" data-preview-category>@Model.CategoryName</span>
+    <span class="cover-title" data-preview-title>@Model.Title</span>
+    <span class="cover-rule"></span>
+    <span class="cover-author" data-preview-author>@Model.Author</span>
+</div>

@@ -1,0 +1,55 @@
+@model Loan
+@{
+    ViewData["Title"] = "New loan";
+}
+<div class="page-heading"><div><p class="eyebrow">The circulation desk</p><h1>Lend a book</h1><p class="muted lead">Three quick questions: which book, who's taking it, and when it should come home.</p></div></div>
+<div class="form-with-preview">
+    <form asp-action="Create" method="post" class="panel form-panel" data-loan-form>
+        <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+        @if (ViewBag.HasAvailableBooks == false)
+        {
+            <p class="notice notice-warn">Every book is out right now. <a asp-controller="Books" asp-action="Create">Add a book</a> or check one back in before lending.</p>
+        }
+        @if (ViewBag.HasMembers == false)
+        {
+            <p class="notice notice-warn">Nobody has a library card yet. <a asp-controller="Members" asp-action="Create">Issue the first card</a>, then come back.</p>
+        }
+        <fieldset class="form-group">
+            <legend><span class="step-no" aria-hidden="true">1</span> Which book?</legend>
+            <div class="form-field">
+                <label asp-for="BookId"></label>
+                <select asp-for="BookId" asp-items="ViewBag.BookId" required><option value="">Choose a book that's on the shelf</option></select>
+                <span asp-validation-for="BookId"></span>
+            </div>
+        </fieldset>
+        <fieldset class="form-group">
+            <legend><span class="step-no" aria-hidden="true">2</span> Who's borrowing it?</legend>
+            <div class="form-field">
+                <label asp-for="MemberId"></label>
+                <select asp-for="MemberId" asp-items="ViewBag.MemberId" required><option value="">Choose a member</option></select>
+                <span asp-validation-for="MemberId"></span>
+            </div>
+        </fieldset>
+        <fieldset class="form-group">
+            <legend><span class="step-no" aria-hidden="true">3</span> When should it come home?</legend>
+            <partial name="_Dates" model="Model" />
+        </fieldset>
+        <div class="form-actions">
+            <button type="submit" class="button" disabled="@(ViewBag.HasAvailableBooks == false || ViewBag.HasMembers == false)">Stamp and lend</button>
+            <a class="button button-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+    <aside class="preview-pane" aria-label="Lending slip preview">
+        <p class="preview-label">The slip in the pocket</p>
+        <div class="slip-preview" aria-hidden="true">
+            <p class="slip-preview-head">Library Desk &middot; Date due</p>
+            <p class="slip-preview-book" data-slip-book>Choose a book</p>
+            <p class="slip-preview-member">for <span data-slip-member>someone</span></p>
+            <div class="slip-preview-dates">
+                <span>Out <b data-slip-borrowed>@Model.BorrowedOn.ToString("d MMM")</b></span>
+                <span class="ink-stamp ink-due slip-preview-due" data-slip-due>@Model.DueOn.ToString("d MMM yyyy")</span>
+            </div>
+            <p class="slip-preview-note" data-slip-length>@((Model.DueOn.Date - Model.BorrowedOn.Date).Days) days to read it</p>
+        </div>
+    </aside>
+</div>

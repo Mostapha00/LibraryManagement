@@ -1,0 +1,36 @@
+@model LibraryManagement.Models.Account.LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Log in";
+}
+<section class="auth-card" aria-labelledby="login-heading">
+    <div class="auth-card-heading">
+        <p class="eyebrow">Welcome back</p>
+        <h1 id="login-heading">Your library awaits.</h1>
+        <p class="muted">Log in to borrow books, check your loans, or return to your library desk.</p>
+    </div>
+    @if (TempData["Success"] is string successMessage)
+    {
+        <p class="notice" role="status">@successMessage</p>
+    }
+    <form asp-controller="Account" asp-action="Login" method="post" class="auth-form">
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+        <div class="form-field">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" type="email" autocomplete="username" inputmode="email" maxlength="256" required autofocus />
+            <span asp-validation-for="Email"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Password"></label>
+            <input asp-for="Password" type="password" value="" autocomplete="current-password" maxlength="128" required />
+            <span asp-validation-for="Password"></span>
+        </div>
+        <label class="auth-remember" for="RememberMe">
+            <input asp-for="RememberMe" type="checkbox" />
+            <span>Keep me logged in on this device</span>
+        </label>
+        <button class="button auth-submit" type="submit">Log in</button>
+    </form>
+    <p class="auth-switch">New to the library? <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a></p>
+</section>
