@@ -451,3 +451,10 @@
     };
     document.addEventListener('submit', e => e.target.setAttribute('aria-busy', 'true'));
 })();
+
+document.querySelectorAll('[data-code]').forEach(node => {
+    const qr = qrcode(0, 'M');
+    qr.addData(node.dataset.code);
+    qr.make();
+    node.innerHTML = qr.createSvgTag(5, 20);
+});

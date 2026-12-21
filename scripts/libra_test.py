@@ -61,6 +61,33 @@ def run():
             logout(reader)
             assert "/Account/Login" not in reader.submit("/Account/Login", dict(Email=updated["Email"], Password=pw+"2")).url
             print("Access and profile tests passed")
+            queue = Browser(url)
+            queue.submit("/Account/Register", account_fields("queue@example.org", pw))
+            assert "M-" in queue.submit("/Card/Issue", {}, "/Card").html
+            with sqlite3.connect(library) as db:
+                book = db.execute("SELECT Id FROM Books WHERE Id NOT IN (SELECT BookId FROM Loans)").fetchone()[0]
+                detail = f"/Books/Details/{book}"
+                borrow = f"/MyLoans/Borrow?bookId={book}"
+                assert reader.submit("/MyLoans/Borrow", dict(bookId=book), borrow).status == 200
+                loan, member = db.execute("SELECT Id,MemberId FROM Loans WHERE BookId=?", (book,)).fetchone()
+                assert reader.request(f"/Card/Receipt/{loan}").status == 200
+                assert queue.request(f"/Card/Receipt/{loan}").status == 404
+                assert "Review return" in admin.request(f"/Scan?book=B-{book}&member=M-{member}").html
+                assert reader.submit(f"/Reservations/Renew/{loan}", {}, "/MyLoans").status == 200
+                assert "Approve" in admin.request("/Reservations").html
+                assert admin.submit(f"/Reservations/Decide/{loan}", dict(approve=True), "/Reservations").status == 200
+                assert db.execute("SELECT Renewed FROM Loans WHERE Id=?", (loan,)).fetchone()[0]
+                for _ in range(2):
+                    assert queue.submit(f"/Reservations/Reserve/{book}", {}, detail).status == 200
+                assert db.execute("SELECT COUNT(*) FROM Holds").fetchone()[0] == 1
+                assert admin.submit(f"/Loans/Return/{loan}", dict(Id=loan)).status == 200
+                assert "Ready until" in queue.request("/Reservations").html
+                assert "is ready" in queue.request("/Inbox").html
+                assert "reserved for another" in reader.submit("/MyLoans/Borrow", dict(bookId=book), borrow).html
+                assert queue.submit("/MyLoans/Borrow", dict(bookId=book), borrow).status == 200
+                assert db.execute("SELECT COUNT(*) FROM Holds").fetchone()[0] == 0
+            db.close()
+            print("Circulation tests passed")
         finally:
             server.terminate()
             server.wait()

@@ -26,3 +26,9 @@ body,body.auth-page {background:var(--bg)}
 @media(max-width:800px){.compact .main-nav{display:none}.sidebar .main-nav{flex-wrap:wrap}.brand{margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
 form[aria-busy=true] button[type=submit]{opacity:.6;cursor:progress}
+
+.banner {background:radial-gradient(ellipse at 95% 110%,#14836d,transparent 65%),#102840;color:#fff;padding:clamp(24px,4vw,52px);border-radius:22px;margin:18px 0 32px}
+.banner :is(h1,h2,p,a){color:#fff}
+.banner h1 {font-size:clamp(32px,4vw,56px);letter-spacing:-.03em}
+[data-code] svg {max-width:100%;background:white;border-radius:12px;margin:12px 0}
+@media print {.sidebar,.topbar,.footer,button,.no-print{display:none!important}.app-shell{display:block}}

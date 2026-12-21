@@ -5,6 +5,10 @@
     var admin = User.IsInRole(AuthRoles.Admin);
     var navigation = new[]
     {
+        (Controller: "Scan", Label: "Scan codes", Icon: "scan"),
+        (Controller: "Reservations", Label: "Reservations", Icon: "calendar"),
+        (Controller: "Inbox", Label: "Notifications", Icon: "inbox"),
+        (Controller: "Card", Label: "Membership card", Icon: "card"),
         (Controller: "Users", Label: "User management", Icon: "members"),
         (Controller: "Profile", Label: "My profile", Icon: "profile"),
         (Controller: "Home", Label: "Overview", Icon: "overview"),
@@ -13,7 +17,13 @@
         (Controller: "Members", Label: "Members", Icon: "members"),
         (Controller: "Loans", Label: "Loans", Icon: "loans"),
         (Controller: "MyLoans", Label: "My loans", Icon: "loans")
-    }.Where(item => signedIn && (item.Controller == "Profile" || (item.Controller == "Users" ? admin : isStaff ? item.Controller != "MyLoans" : item.Controller is "Books" or "Categories" or "MyLoans"))).ToArray();
+    }.Where(item => signedIn && (item.Controller switch
+    {
+        "Users" => admin,
+        "Scan" or "Members" or "Loans" or "Home" => isStaff,
+        "MyLoans" or "Card" or "Inbox" => !isStaff,
+        _ => true
+    })).OrderBy(item => Array.IndexOf(new[] { "Home","Books","Categories","Members","Loans","MyLoans","Reservations","Scan","Card","Inbox","Users","Profile" }, item.Controller)).ToArray();
     var deskNotes = new[]
     {
         "Every returned book is a small favour to the next reader.",
@@ -74,6 +84,18 @@
                             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                 @switch (item.Icon)
                                 {
+                                    case "scan":
+                                        <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M3 12h18"/>
+                                        break;
+                                    case "calendar":
+                                        <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>
+                                        break;
+                                    case "inbox":
+                                        <path d="M3 6h18v13H3zM3 6l9 7 9-7"/>
+                                        break;
+                                    case "card":
+                                        <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>
+                                        break;
                                     case "profile":
                                         <circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
                                         break;
@@ -175,6 +197,7 @@
         <p class="palette-foot" aria-hidden="true"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>Enter</kbd> open <kbd>/</kbd> anywhere to begin</p>
     </dialog>
 
+    <script src="~/vendor/qrcode.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

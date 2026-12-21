@@ -7,6 +7,8 @@ namespace LibraryManagement.Models;
 
 public class Loan : IValidatableObject
 {
+    public bool RenewalRequested { get; set; }
+    public bool Renewed { get; set; }
     public int Id { get; set; }
 
     [Range(1, int.MaxValue, ErrorMessage = "Choose a book."), Display(Name = "Book")]

@@ -132,3 +132,13 @@
     </section>
     }
 </div>
+
+@if(isStaff){
+    <section class="tile"><h2>Physical copy B-@Model.Id</h2><div data-code="B-@Model.Id"></div></section>
+}
+else if(!Model.IsAvailable || ViewBag.Held == true){
+    <form class="tile" method="post" asp-controller="Reservations" asp-action="Reserve" asp-route-id="@Model.Id">
+        <button class="button">Join reservation queue</button>
+        <a href="/Reservations">Check my position</a>
+    </form>
+}

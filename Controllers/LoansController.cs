@@ -8,11 +8,9 @@ using Microsoft.AspNetCore.Authorization;
 namespace LibraryManagement.Controllers;
 
 [Authorize(Policy = "Desk")]
-public class LoansController : Controller
+public class LoansController(ApplicationDbContext context, Circulation desk) : Controller
 {
-    private readonly ApplicationDbContext _context;
-
-    public LoansController(ApplicationDbContext context) => _context = context;
+    private readonly ApplicationDbContext _context = context;
 
     public async Task<IActionResult> Index()
     {
@@ -27,9 +25,9 @@ public class LoansController : Controller
         return loan is null ? NotFound() : View(loan);
     }
 
-    public async Task<IActionResult> Create(int? bookId)
+    public async Task<IActionResult> Create(int? bookId, int? memberId)
     {
-        var loan = new Loan();
+        var loan = new Loan { MemberId = memberId ?? 0 };
         if (bookId.HasValue)
         {
             if (!await _context.Books.AnyAsync(b => b.Id == bookId.Value)) return NotFound();
@@ -37,14 +35,17 @@ public class LoansController : Controller
             if (await _context.Loans.AnyAsync(l => l.BookId == bookId.Value && l.ReturnedOn == null))
                 ModelState.AddModelError(nameof(Loan.BookId), "This book is already on loan. Choose an available book.");
         }
-        await PopulateChoicesAsync(loan.BookId);
+        await PopulateChoicesAsync(loan.BookId, memberId);
         return View(loan);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("BookId,MemberId,BorrowedOn,DueOn")] Loan loan)
     {
+        await using var tx = await _context.Database.BeginTransactionAsync();
         await ValidateNewLoanAsync(loan);
+        if (ModelState.IsValid && !await desk.Checkout(loan.BookId, await desk.Owner(loan.MemberId), loan.DueOn))
+            ModelState.AddModelError("", "Reserved for another reader or inactive membership.");
         if (ModelState.IsValid)
         {
             loan.BorrowedOn = loan.BorrowedOn.Date;
@@ -53,6 +54,7 @@ public class LoansController : Controller
             try
             {
                 await _context.SaveChangesAsync();
+                await tx.CommitAsync();
                 TempData["Success"] = "Loan recorded. The book is now on loan.";
                 return RedirectToAction(nameof(Details), new { id = loan.Id });
             }
@@ -126,10 +128,19 @@ public class LoansController : Controller
         if (id != formId) return BadRequest();
         if (!await _context.Loans.AnyAsync(l => l.Id == id)) return NotFound();
 
-        var today = DateTime.Today;
-        // A repeated confirmation leaves the original return date untouched.
-        await _context.Loans.Where(l => l.Id == id && l.ReturnedOn == null)
-            .ExecuteUpdateAsync(update => update.SetProperty(l => l.ReturnedOn, today));
+        await using var tx = await _context.Database.BeginTransactionAsync();
+        var loan = await _context.Loans.Include(l => l.Book).SingleOrDefaultAsync(l => l.Id == id);
+        if (loan == null) return NotFound();
+        if (loan.ReturnedOn == null)
+        {
+            loan.ReturnedOn = DateTime.Today;
+            loan.RenewalRequested = false;
+            desk.Tell(await desk.Owner(loan.MemberId), $"Returned {loan.Book!.Title} on {loan.ReturnedOn:d MMM yyyy}.");
+            await _context.SaveChangesAsync();
+            await desk.Allocate(loan.BookId);
+            await _context.SaveChangesAsync();
+        }
+        await tx.CommitAsync();
         if (!await _context.Loans.AnyAsync(l => l.Id == id)) return NotFound();
         TempData["Success"] = "Return confirmed. The loan's return date is recorded.";
         return RedirectToAction(nameof(Details), new { id });

@@ -1,0 +1,26 @@
+@model List<Hold>
+@{ ViewData["Title"] = "Reservations"; }
+<h1>Reservations</h1>
+@if(Model.Count == 0){<p class="tile">No reservations in the queue.</p>}
+@foreach(var h in Model)
+{
+    <form class="tile inline" method="post" asp-action="Cancel" asp-route-id="@h.Id">
+        <div><a href="/Books/Details/@h.BookId">@h.Book.Title</a>
+        @if(User.AtDesk()){<p>@ViewBag.Readers[h.UserId]</p>}</div>
+        @if(h.UntilUtc != null){
+            <strong>Ready until @h.UntilUtc.Value.ToString("u")</strong>
+            @if(!User.AtDesk()){<a href="/MyLoans/Borrow?bookId=@h.BookId">Borrow now</a>}
+        }else{<span>Position @ViewBag.Positions[h.Id]</span>}
+        <button class="button button-secondary">Cancel reservation</button>
+    </form>
+}
+@if(User.AtDesk()){
+    <h2>Renewal requests</h2>
+    @foreach(Loan l in ViewBag.Requests){
+        <form class="tile inline" method="post" asp-action="Decide" asp-route-id="@l.Id">
+            <div>@l.Book?.Title ? @l.Member?.FullName ? due @l.DueOn.ToShortDateString()</div>
+            <button class="button" name="approve" value="true">Approve</button>
+            <button class="button button-secondary" name="approve" value="false">Decline</button>
+        </form>
+    }
+}

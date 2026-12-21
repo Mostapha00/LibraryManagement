@@ -20,6 +20,8 @@ builder.Services.AddDbContext<AuthenticationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("AuthenticationConnection")
         ?? throw new InvalidOperationException("Set ConnectionStrings:AuthenticationConnection.")));
 builder.Services.AddScoped<AccountAccess>();
+builder.Services.AddScoped<Circulation>();
+builder.Services.AddHostedService<ReminderWorker>();
 builder.Services.AddSingleton<CoverImageStore>();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
@@ -94,9 +96,7 @@ else builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     switch (provider)
     {
-        case "Sqlite":
-            options.UseSqlite(builder.Configuration.GetConnectionString("SqliteConnection"));
-            break;
+
         case "SqlServer":
             options.UseSqlServer(builder.Configuration.GetConnectionString("SqlServerConnection"));
             break;

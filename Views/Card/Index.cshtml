@@ -1,0 +1,10 @@
+@model ReaderMembership
+@{ ViewData["Title"] = "Membership card"; }
+<h1>Membership card</h1>
+@if(Model == null){
+    <form method="post" asp-action="Issue" class="tile"><button class="button">Issue my library card</button></form>
+}else{
+    <section class="banner"><p>LIBRA &nbsp; / &nbsp; Reader</p><h2>@Model.Member.FullName</h2>
+    <div data-code="M-@Model.MemberId"></div><strong>M-@Model.MemberId</strong></section>
+    <p>Show this card at the circulation desk. Staff will verify your identity before lending.</p>
+}

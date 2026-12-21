@@ -1,0 +1,10 @@
+@model List<Notice>
+@{ ViewData["Title"] = "Notifications"; }
+<h1>Notifications</h1>
+@if(Model.Count == 0){<p class="tile">You?re all caught up.</p>}
+@foreach (var n in Model){
+    <form method="post" class="tile inline" asp-action="Read" asp-route-id="@n.Id">
+        <div><small>@n.CreatedUtc.ToString("u")</small><p>@n.Message</p></div>
+        @if(!n.Seen){<button class="button">Mark read</button>}else{<span>Read</span>}
+    </form>
+}

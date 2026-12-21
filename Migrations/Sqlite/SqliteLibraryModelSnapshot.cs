@@ -213,6 +213,47 @@ namespace LibraryManagement.Migrations.Sqlite
                         });
                 });
 
+            modelBuilder.Entity("LibraryManagement.Models.Hold", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UntilUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("Holds");
+                });
+
+            modelBuilder.Entity("LibraryManagement.Models.LibraryOptions", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PickupHours")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RenewalDays")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Settings");
+                });
+
             modelBuilder.Entity("LibraryManagement.Models.Loan", b =>
                 {
                     b.Property<int>("Id")
@@ -229,6 +270,12 @@ namespace LibraryManagement.Migrations.Sqlite
                         .HasColumnType("TEXT");
 
                     b.Property<int>("MemberId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("RenewalRequested")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Renewed")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime?>("ReturnedOn")
@@ -251,7 +298,9 @@ namespace LibraryManagement.Migrations.Sqlite
                             BookId = 1,
                             BorrowedOn = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DueOn = new DateTime(2026, 11, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            MemberId = 1
+                            MemberId = 1,
+                            RenewalRequested = false,
+                            Renewed = false
                         },
                         new
                         {
@@ -259,7 +308,9 @@ namespace LibraryManagement.Migrations.Sqlite
                             BookId = 2,
                             BorrowedOn = new DateTime(2026, 11, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DueOn = new DateTime(2026, 11, 24, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            MemberId = 2
+                            MemberId = 2,
+                            RenewalRequested = false,
+                            Renewed = false
                         },
                         new
                         {
@@ -268,6 +319,8 @@ namespace LibraryManagement.Migrations.Sqlite
                             BorrowedOn = new DateTime(2026, 11, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DueOn = new DateTime(2026, 11, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MemberId = 3,
+                            RenewalRequested = false,
+                            Renewed = false,
                             ReturnedOn = new DateTime(2026, 11, 10, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
@@ -313,6 +366,38 @@ namespace LibraryManagement.Migrations.Sqlite
                         });
                 });
 
+            modelBuilder.Entity("LibraryManagement.Models.Notice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EventKey")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Seen")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "EventKey")
+                        .IsUnique()
+                        .HasFilter("[EventKey] IS NOT NULL");
+
+                    b.ToTable("Notices");
+                });
+
             modelBuilder.Entity("LibraryManagement.Models.ReaderMembership", b =>
                 {
                     b.Property<string>("UserId")
@@ -330,6 +415,56 @@ namespace LibraryManagement.Migrations.Sqlite
                     b.ToTable("ReaderMemberships");
                 });
 
+            modelBuilder.Entity("LibraryManagement.Models.Reading", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Favorite")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("Finished")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Progress")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Review")
+                        .HasMaxLength(800)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Stars")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("UserId", "BookId");
+
+                    b.HasIndex("BookId");
+
+                    b.ToTable("Readings");
+                });
+
+            modelBuilder.Entity("LibraryManagement.Models.ReadingGoal", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("CategoryId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Target")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("UserId", "Year");
+
+                    b.ToTable("Goals");
+                });
+
             modelBuilder.Entity("LibraryManagement.Models.Book", b =>
                 {
                     b.HasOne("LibraryManagement.Models.Category", "Category")
@@ -339,6 +474,17 @@ namespace LibraryManagement.Migrations.Sqlite
                         .IsRequired();
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("LibraryManagement.Models.Hold", b =>
+                {
+                    b.HasOne("LibraryManagement.Models.Book", "Book")
+                        .WithMany()
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Book");
                 });
 
             modelBuilder.Entity("LibraryManagement.Models.Loan", b =>
@@ -369,6 +515,17 @@ namespace LibraryManagement.Migrations.Sqlite
                         .IsRequired();
 
                     b.Navigation("Member");
+                });
+
+            modelBuilder.Entity("LibraryManagement.Models.Reading", b =>
+                {
+                    b.HasOne("LibraryManagement.Models.Book", "Book")
+                        .WithMany()
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
                 });
 
             modelBuilder.Entity("LibraryManagement.Models.Book", b =>

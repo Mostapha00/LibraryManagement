@@ -29,7 +29,7 @@ public class BooksController : Controller
         if (!string.IsNullOrWhiteSpace(q))
         {
             var search = q.Trim().ToLowerInvariant();
-            query = query.Where(b => b.Title.ToLower().Contains(search) || b.Author.ToLower().Contains(search));
+            query = query.Where(b => b.Title.ToLower().Contains(search) || b.Author.ToLower().Contains(search) || (b.Tags ?? "").ToLower().Contains(search) || (b.Isbn ?? "").Contains(search) || b.Language.ToLower().Contains(search));
         }
         if (categoryId.HasValue)
             query = query.Where(b => b.CategoryId == categoryId.Value);
@@ -50,6 +50,7 @@ public class BooksController : Controller
             ? query.Include(b => b.Loans).ThenInclude(l => l.Member)
             : query.Include(b => b.Loans.Where(l => l.ReturnedOn == null));
         var book = await query.FirstOrDefaultAsync(b => b.Id == id);
+        ViewBag.Held = await _context.Holds.AnyAsync(h => h.BookId == id);
         return book is null ? NotFound() : View(book);
     }
 
@@ -147,6 +148,7 @@ public class BooksController : Controller
     public async Task<IActionResult> Delete(int id)
     {
         var book = await BookForDeleteAsync(id);
+        ViewBag.Held = await _context.Holds.AnyAsync(h => h.BookId == id);
         return book is null ? NotFound() : View(book);
     }
 

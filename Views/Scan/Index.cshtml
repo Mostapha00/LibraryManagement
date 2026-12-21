@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Scan codes";
+    var copy = ViewBag.Copy as Book;
+    var member = ViewBag.Borrower as Member;
+}
+<h1>Scan codes</h1>
+<form method="get" class="tile stack">
+    <div asp-validation-summary="All" role="alert"></div>
+    <p>Scan one code at a time or type the printed identifiers.</p>
+    <button type="button" id="camera" class="button button-secondary">Start camera</button>
+    <video hidden playsinline muted style="width:100%"></video><span role="status" id="feedback"></span>
+    <label>Book copy<input name="book" placeholder="B-123" value="@Context.Request.Query["book"]"/></label>
+    <label>Member<input name="member" placeholder="M-123" value="@Context.Request.Query["member"]"/></label>
+    <button class="button">Look up codes</button>
+</form>
+@if(member != null){<p>Verify member <a href="/Members/Details/@member.Id">@member.FullName ? @member.Email</a></p>}
+@if(copy != null){
+    <h2><a href="/Books/Details/@copy.Id">@copy.Title</a></h2>
+    @if(copy.IsAvailable && ViewData.ModelState.IsValid){<a class="button" asp-controller="Loans" asp-action="Create" asp-route-bookId="@copy.Id" asp-route-memberId="@member?.Id">Register loan</a>}
+    else if(!copy.IsAvailable){<a class="button" href="/Loans/Return/@copy.Loans.Single().Id">Review return</a>}
+}
+@section Scripts {<script src="~/vendor/jsQR.js"></script><script src="~/js/scan.js" asp-append-version="true"></script>}

@@ -1,0 +1,7 @@
+@model Loan
+@{ ViewData["Title"] = "Borrowing receipt"; }
+<section class="tile"><p class="eyebrow">LIBRA ? Receipt #@Model.Id</p>
+<h1>@Model.Book?.Title</h1><p>Copy B-@Model.BookId ? @Model.Member?.FullName ? M-@Model.MemberId</p>
+<p>Borrowed @Model.BorrowedOn.ToString("d MMM yyyy") ? Due @Model.DueOn.ToString("d MMM yyyy")</p>
+<p>@(Model.ReturnedOn is DateTime d ? $"Returned {d:d MMM yyyy}" : "On loan")</p>
+<button class="button" onclick="window.print()">Print receipt</button></section>

@@ -9,6 +9,11 @@ public class ApplicationDbContext : DbContext
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 
     protected ApplicationDbContext(DbContextOptions options) : base(options) { }
+    public DbSet<Hold> Holds => Set<Hold>();
+    public DbSet<Notice> Notices => Set<Notice>();
+    public DbSet<Reading> Readings => Set<Reading>();
+    public DbSet<ReadingGoal> Goals => Set<ReadingGoal>();
+    public DbSet<LibraryOptions> Settings => Set<LibraryOptions>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Book> Books => Set<Book>();
     public DbSet<Member> Members => Set<Member>();
@@ -18,6 +23,11 @@ public class ApplicationDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<Hold>().HasIndex(h => new { h.BookId, h.UserId }).IsUnique();
+        modelBuilder.Entity<Hold>().HasOne(h => h.Book).WithMany().OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Notice>().HasIndex(n => new { n.UserId, n.EventKey }).IsUnique().HasFilter("[EventKey] IS NOT NULL");
+        modelBuilder.Entity<Reading>().HasKey(r => new { r.UserId, r.BookId });
+        modelBuilder.Entity<ReadingGoal>().HasKey(g => new { g.UserId, g.Year });
         modelBuilder.Entity<Category>().HasIndex(c => c.Name).IsUnique();
         modelBuilder.Entity<ReaderMembership>().HasIndex(m => m.MemberId).IsUnique();
         modelBuilder.Entity<ReaderMembership>()

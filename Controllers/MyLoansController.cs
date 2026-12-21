@@ -8,16 +8,10 @@ using Microsoft.EntityFrameworkCore;
 namespace LibraryManagement.Controllers;
 
 [Authorize(Policy = "Reading")]
-public class MyLoansController : Controller
+public class MyLoansController(Circulation desk, ApplicationDbContext context, UserManager<ApplicationUser> users) : Controller
 {
-    private readonly ApplicationDbContext _context;
-    private readonly UserManager<ApplicationUser> _users;
-
-    public MyLoansController(ApplicationDbContext context, UserManager<ApplicationUser> users)
-    {
-        _context = context;
-        _users = users;
-    }
+    private readonly ApplicationDbContext _context = context;
+    private readonly UserManager<ApplicationUser> _users = users;
 
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -69,6 +63,11 @@ public class MyLoansController : Controller
                 return View("Borrow", CreateBorrowModel(book, false));
             }
 
+            if (!await desk.Checkout(bookId, user.Id, DateTime.Today.AddDays(BorrowBookViewModel.LoanPeriodDays)))
+            {
+                ModelState.AddModelError("", "This copy is reserved for another reader or your account is ineligible.");
+                return View("Borrow", CreateBorrowModel(book, false));
+            }
             var creatingMembership = membership is null;
             if (membership is null)
             {
