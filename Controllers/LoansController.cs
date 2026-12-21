@@ -177,6 +177,60 @@ public class LoansController(ApplicationDbContext context, Circulation desk) : C
         }
     }
 
+    [HttpPost]
+    public async Task<IActionResult> Remind(int id, bool fromList = false)
+    {
+        var memberId = await _context.Loans.Where(l => l.Id == id).Select(l => (int?)l.MemberId).SingleOrDefaultAsync();
+        if (memberId == null) return NotFound();
+        await SendReminders(memberId.Value, id);
+        return fromList ? Redirect(Url.Action(nameof(Index)) + "#late") : RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> RemindMember(int id)
+    {
+        if (!await _context.Members.AnyAsync(m => m.Id == id)) return NotFound();
+        await SendReminders(id, null);
+        return RedirectToAction("Details", "Members", new { id });
+    }
+
+    private async Task SendReminders(int memberId, int? loanId)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+        var today = DateTime.Today;
+        var loans = await _context.Loans.Include(l => l.Book)
+            .Where(l => l.MemberId == memberId && l.ReturnedOn == null && l.DueOn < today &&
+                (!loanId.HasValue || l.Id == loanId.Value)).ToListAsync();
+        if (loans.Count == 0)
+        {
+            TempData["Error"] = "There are no overdue loans to remind this member about.";
+            return;
+        }
+
+        var recipient = await desk.Owner(memberId);
+        if (recipient == null || !await desk.Eligible(recipient))
+        {
+            TempData["Error"] = "This member needs a linked, active Reader account to receive reminders.";
+            return;
+        }
+
+        var count = 0;
+        foreach (var loan in loans)
+        {
+            var key = $"staff-reminder-{loan.Id}-{today:yyyyMMdd}";
+            if (await _context.Notices.AnyAsync(n => n.UserId == recipient && n.EventKey == key)) continue;
+            desk.Tell(recipient, $"Return reminder: {loan.Book!.Title} was due on {loan.DueOn:d MMM yyyy}. Please bring it back to the library.", key);
+            count++;
+        }
+
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+        if (count == 0)
+            TempData["Error"] = "A reminder has already been sent today for the selected overdue loans.";
+        else
+            TempData["Success"] = count == 1 ? "Return reminder sent." : $"{count} return reminders sent.";
+    }
+
     private async Task ValidateNewLoanAsync(Loan loan)
     {
         if (loan.BookId > 0)

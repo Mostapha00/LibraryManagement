@@ -77,6 +77,16 @@ def run():
                 assert "Approve" in admin.request("/Reservations").html
                 assert admin.submit(f"/Reservations/Decide/{loan}", dict(approve=True), "/Reservations").status == 200
                 assert db.execute("SELECT Renewed FROM Loans WHERE Id=?", (loan,)).fetchone()[0]
+                loan_path = f"/Loans/Details/{loan}"
+                assert "no overdue loans" in admin.submit(f"/Loans/Remind/{loan}", {}, loan_path).html
+                db.execute("UPDATE Loans SET DueOn=DATE('now','-1 day') WHERE Id=?", (loan,))
+                db.commit()
+                assert reader.request(f"/Loans/Remind/{loan}", {}).status == 403
+                assert admin.request(f"/Loans/Remind/{loan}", {}).status == 400
+                assert "Return reminder sent" in admin.submit(f"/Loans/Remind/{loan}", {}, loan_path).html
+                assert "already been sent" in admin.submit(f"/Loans/RemindMember/{member}", {}, f"/Members/Details/{member}").html
+                assert "Return reminder:" in reader.request("/Inbox").html
+                assert "Return reminder:" not in queue.request("/Inbox").html
                 for _ in range(2):
                     assert queue.submit(f"/Reservations/Reserve/{book}", {}, detail).status == 200
                 assert db.execute("SELECT COUNT(*) FROM Holds").fetchone()[0] == 1

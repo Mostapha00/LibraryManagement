@@ -5,14 +5,6 @@
     var active = loans.Count(l => !l.ReturnedOn.HasValue);
     var late = loans.Count(l => l.IsOverdue);
     var firstName = Model.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? Model.FullName;
-    var lateLoans = loans.Where(l => l.IsOverdue).ToList();
-    string? reminder = null;
-    if (lateLoans.Count > 0)
-    {
-        var titles = string.Join("\n", lateLoans.Select(l => $"  • {l.Book?.Title} (due {l.DueOn:d MMMM})"));
-        var body = $"Hi {firstName},\n\nJust a friendly note from LIBRA. {(lateLoans.Count == 1 ? "This book was" : "These books were")} due back a little while ago:\n\n{titles}\n\nNo stress, whenever you can bring {(lateLoans.Count == 1 ? "it" : "them")} in, the next reader will be very happy.\n\nHappy reading!";
-        reminder = $"mailto:{Model.Email}?subject={Uri.EscapeDataString("A gentle reminder from LIBRA")}&body={Uri.EscapeDataString(body)}";
-    }
     var firstLoan = loans.LastOrDefault();
     var favouriteTitle = loans.GroupBy(l => l.Book?.Title).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault();
 }
@@ -40,12 +32,9 @@
         </p>
     </div>
     <div class="row-actions">
-        @if (reminder != null)
+        @if (late > 0)
         {
-            <a href="@reminder" class="button button-reminder">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18v12H3z" /><path d="m3 7 9 6 9-6" /></svg>
-                Write a reminder
-            </a>
+            <form method="post" asp-controller="Loans" asp-action="RemindMember" asp-route-id="@Model.Id"><button class="button button-reminder">Send overdue reminders</button></form>
         }
         <a asp-controller="Loans" asp-action="Create" class="button">Lend a book</a>
         <a asp-action="Edit" asp-route-id="@Model.Id" class="button button-secondary">Edit member</a>

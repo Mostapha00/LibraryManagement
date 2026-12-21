@@ -19,12 +19,6 @@
         if (days == 1) return "due tomorrow";
         return days > 1 ? $"due in {days} days" : $"{-days} days late";
     };
-    Func<Loan, string> reminderFor = loan =>
-    {
-        var first = (loan.Member?.FullName ?? "there").Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "there";
-        var body = $"Hi {first},\n\nJust a friendly note from LIBRA: \"{loan.Book?.Title}\" was due back on {loan.DueOn:d MMMM}.\n\nNo stress, whenever you can bring it in, the next reader will be very happy.\n\nHappy reading!";
-        return $"mailto:{loan.Member?.Email}?subject={Uri.EscapeDataString($"A gentle reminder: {loan.Book?.Title}")}&body={Uri.EscapeDataString(body)}";
-    };
     var groups = new[]
     {
         (Id: "late", Title: "Running late", Eyebrow: "Needs a reminder", Items: late, Empty: "Nobody is late. Lovely."),
@@ -81,7 +75,7 @@ else
                                     <a class="button button-secondary button-small" asp-action="Details" asp-route-id="@loan.Id" aria-label="View loan of @loan.Book?.Title to @loan.Member?.FullName">Slip</a>
                                     @if (loan.IsOverdue)
                                     {
-                                        <a class="button button-reminder button-small" href="@reminderFor(loan)" aria-label="Email a reminder to @loan.Member?.FullName about @loan.Book?.Title">Remind</a>
+                                        <form method="post" asp-action="Remind" asp-route-id="@loan.Id" asp-route-fromList="true"><button class="button button-reminder button-small" aria-label="Remind @loan.Member?.FullName to return @loan.Book?.Title">Remind</button></form>
                                     }
                                     @if (!loan.ReturnedOn.HasValue)
                                     {
