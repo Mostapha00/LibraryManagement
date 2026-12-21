@@ -43,9 +43,16 @@ The launcher uses an installed SDK or the local SDK prepared in this workspace. 
 
 1. Open the app and select **Create an account**.
 2. Enter your full name, email address, password, and password confirmation.
-3. Leave the staff invitation field empty to create a **Reader** account.
-4. To create a **Staff** account on this development laptop, read `App_Data/staff-invitation.txt` and enter its code in the staff invitation field. The first development launch generates this local file. Share it only with your library team.
-5. After signing up, the app signs you in. Use **Log out** to end the session, then **Log in** to return.
+3. Select **Create account**. Every new account is a **Reader** account, and the app signs you in.
+4. Use **Log out** to end the session, then **Log in** to return.
+
+To give an account **Staff** access, the library owner runs this in the `LibraryManagement` folder, with the email the person signed up with:
+
+```powershell
+.\make-staff.ps1 someone@example.com
+```
+
+The person gets staff pages the next time they log in. To turn a staff account back into a reader account, add `-Remove`. The command uses the same SDK as `start.ps1` and works while the app is running.
 
 Passwords must contain 10 to 128 characters, including an uppercase letter, a lowercase letter, and a number. The app rejects duplicate email addresses regardless of capitalization. **Keep me logged in on this device** keeps the authentication cookie after the browser closes. Without it, the cookie lasts for the browser session. Five failed password attempts lock the account for 15 minutes.
 
@@ -53,7 +60,7 @@ Readers can search books, filter availability, view book and category details, a
 
 Account records and library `Member` records are separate. A reader's first successful borrowing creates a member and a `ReaderMembership` that links it to the signed-in account's ID. Later loans reuse that member. Existing accounts can borrow without signing up again. The app never connects an account to an existing member just because their email addresses match.
 
-The development invitation file is excluded from source archives. To supply your own staff invitation code, set `Authentication__StaffInvitationCode` to a random secret of 32 to 128 characters before starting the app. Outside Development, no invitation file is generated. If that setting is absent, staff registration is disabled and reader registration remains available. No default staff password is included.
+Sign-up can never create a staff account: only someone who can run commands on the computer that hosts the app can give staff access. No default staff password is included.
 
 Email verification and password recovery are not implemented in this classroom version. Use HTTPS when hosting outside the local development environment.
 
@@ -150,12 +157,12 @@ dotnet run --no-launch-profile --urls http://localhost:5181
 Run the checks from a second terminal in the project folder:
 
 ```powershell
-py scripts/auth_smoke_test.py --base-url http://localhost:5181 --staff-invitation-file App_Data/staff-invitation.txt --auth-db App_Data/auth-smoke-accounts.db --disposable
-py scripts/smoke_test.py --base-url http://localhost:5181 --staff-invitation-file App_Data/staff-invitation.txt --disposable
-py scripts/reader_borrowing_test.py --base-url http://localhost:5181 --staff-invitation-file App_Data/staff-invitation.txt --auth-db App_Data/auth-smoke-accounts.db --library-db App_Data/smoke-test.db --disposable
+py scripts/auth_smoke_test.py --base-url http://localhost:5181 --auth-db App_Data/auth-smoke-accounts.db --disposable
+py scripts/smoke_test.py --base-url http://localhost:5181 --auth-db App_Data/auth-smoke-accounts.db --disposable
+py scripts/reader_borrowing_test.py --base-url http://localhost:5181 --auth-db App_Data/auth-smoke-accounts.db --library-db App_Data/smoke-test.db --disposable
 ```
 
-The authentication script checks registration, login, logout, duplicate emails, role boundaries, staff invitations, password hashing, lockout, cookies, safe return URLs, antiforgery protection, and private borrower data. It also submits two simultaneous registrations with the same email.
+The authentication script checks registration, login, logout, duplicate emails, role boundaries, the `make-staff` and `make-reader` commands, password hashing, lockout, cookies, safe return URLs, antiforgery protection, and private borrower data. It also submits two simultaneous registrations with the same email.
 
 The library script signs in as a temporary staff account and submits real forms. It checks CRUD, catalogue filters, borrowing, availability, invalid dates, repeat returns, protected deletion, and antiforgery tokens. A successful run removes its own library records. Test accounts remain in the disposable authentication database. A failed run may leave its test records for inspection.
 
@@ -163,7 +170,9 @@ The reader borrowing script checks borrowing from an existing reader account, pr
 
 The larger rate-limit setting is only for repeated automated test runs. Close the test terminal when finished. The normal limit remains 30 account submissions per five minutes per client address. The tests require `--disposable` so they are not accidentally run with the normal startup command.
 
-To use an existing staff test account, pass `--email` instead of `--staff-invitation-file` and set its password in `LIBRARY_TEST_PASSWORD`. To check account persistence after a server restart, run `auth_smoke_test.py --base-url http://localhost:5181 --verify-existing-email your-test-email --disposable` with the same password environment variable.
+The scripts sign up their staff account as a reader, then run the app's own `make-staff` command on the disposable authentication database. That command uses the build the test server is running, so start the server first. The scripts find `dotnet` through the `DOTNET_EXE` environment variable, the workspace SDK, or `PATH`.
+
+To run `smoke_test.py` with an existing staff test account, pass `--email` instead of `--auth-db` and set its password in `LIBRARY_TEST_PASSWORD`. To check account persistence after a server restart, run `auth_smoke_test.py --base-url http://localhost:5181 --verify-existing-email your-test-email --disposable` with the same password environment variable.
 
 For an automated persistent-cookie restart check, prepare an account before stopping the test server:
 
@@ -185,6 +194,8 @@ dotnet ef migrations script --context ApplicationDbContext -- --Database:Provide
 Run that SQL workflow separately on a machine with a permitted .NET runtime and a SQL Server instance.
 
 ## Verification on this workspace
+
+The staff-command update removed the staff invitation code. It passed the build with zero warnings and errors and all three HTTP suites, which now check that sign-up creates only readers, that `make-staff` grants staff access and refuses unknown emails, and that `make-reader` takes it away. In the running app, `make-staff.ps1` and `-Remove` changed a test account's role without stopping the server.
 
 The reader borrowing update passed the Release build with zero warnings and errors, the reader borrowing HTTP suite, and both existing HTTP suites. Tests covered account ownership, 14-day dates, private loan history, staff-confirmed returns, repeat submissions, simultaneous borrowing, and long email addresses. The borrowing confirmation and saved My loans page were checked in Edge. The SQLite upgrade preserved all existing library and account rows.
 

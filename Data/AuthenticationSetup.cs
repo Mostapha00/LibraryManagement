@@ -6,8 +6,7 @@ namespace LibraryManagement.Data;
 
 public static class AuthenticationSetup
 {
-    public static async Task InitializeAsync(IServiceProvider services, IWebHostEnvironment environment,
-        IConfiguration configuration)
+    public static async Task InitializeAsync(IServiceProvider services, IWebHostEnvironment environment)
     {
         Directory.CreateDirectory(Path.Combine(environment.ContentRootPath, "App_Data"));
         using var scope = services.CreateScope();
@@ -23,7 +22,5 @@ public static class AuthenticationSetup
                 throw new InvalidOperationException($"Could not initialize the {role} role: " +
                     string.Join(" ", result.Errors.Select(error => error.Description)));
         }
-
-        await services.GetRequiredService<StaffInvitation>().InitializeAsync(environment, configuration);
     }
 }

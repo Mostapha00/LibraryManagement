@@ -29,9 +29,6 @@ public class RegisterViewModel
     [Display(Name = "Confirm password")]
     public string ConfirmPassword { get; set; } = string.Empty;
 
-    [StringLength(128), DataType(DataType.Password), Display(Name = "Staff invitation code")]
-    public string? StaffInvitationCode { get; set; }
-
     [ValidateNever]
     public string? ReturnUrl { get; set; }
 }

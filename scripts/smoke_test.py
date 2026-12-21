@@ -9,6 +9,8 @@ import datetime as dt
 import http.cookiejar
 import os
 import re
+import shutil
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -178,29 +180,67 @@ def require_definition(page, term, expected, context):
     require(actual == expected, f"{context}: expected {expected!r}, got {actual!r}")
 
 
-def sign_in_staff(browser, email=None, invitation_file=None):
-    """Use an existing test staff account, or register one in a disposable auth database."""
-    if invitation_file:
-        invitation = Path(invitation_file).read_text(encoding="utf-8").strip()
+PROJECT = Path(__file__).resolve().parent.parent / "LibraryManagement.csproj"
+
+
+def dotnet_executable():
+    """The dotnet that runs the app: DOTNET_EXE, the workspace SDK, or dotnet on PATH."""
+    configured = os.environ.get("DOTNET_EXE")
+    if configured:
+        return configured
+    workspace = PROJECT.parent.parent / "tmp" / "dotnet-sdk" / "runtime" / "dotnet.exe"
+    if workspace.is_file():
+        return str(workspace)
+    found = shutil.which("dotnet")
+    require(found is not None, "Set DOTNET_EXE to the dotnet that runs the test server")
+    return found
+
+
+def change_role(auth_db, command, email):
+    """Run the app's make-staff or make-reader command on the disposable account database.
+
+    It uses the build the test server runs, so start the server first. Returns the exit code and output.
+    """
+    auth_db = Path(auth_db).resolve()
+    require(auth_db.name.lower() != "accounts.db", "Refusing to change roles in App_Data/accounts.db")
+    dotnet = dotnet_executable()
+    result = subprocess.run(
+        [dotnet, "run", "--no-build", "--no-launch-profile", "--project", str(PROJECT), "--",
+         command, email, f"--ConnectionStrings:AuthenticationConnection=Data Source={auth_db}"],
+        capture_output=True, text=True, timeout=180,
+        env={**os.environ, "DOTNET_ROOT": str(Path(dotnet).parent)})
+    return result.returncode, (result.stdout + result.stderr).strip()
+
+
+def make_staff(auth_db, email):
+    code, output = change_role(auth_db, "make-staff", email)
+    require(code == 0, "make-staff failed: " + output[-300:])
+
+
+def sign_in_staff(browser, email=None, auth_db=None):
+    """Use an existing staff test account, or sign up a new one and make it staff."""
+    if auth_db:
+        email = f"staff-{uuid.uuid4().hex}@example.test"
         password = "SmokeTest9" + uuid.uuid4().hex
-        page = browser.submit("/Account/Register", {
-            "FullName": "Smoke Test Staff", "Email": f"staff-{uuid.uuid4().hex}@example.test",
+        page = Browser(browser.base_url).submit("/Account/Register", {
+            "FullName": "Smoke Test Staff", "Email": email,
             "Password": password, "ConfirmPassword": password,
-            "StaffInvitationCode": invitation,
         })
+        require(page.status == 200 and not page.parsed.errors, "Test account registration failed")
+        make_staff(auth_db, email)
     else:
         password = os.environ.get("LIBRARY_TEST_PASSWORD", "")
-        require(bool(email and password), "Provide --email and LIBRARY_TEST_PASSWORD, or --staff-invitation-file.")
-        page = browser.submit("/Account/Login", {"Email": email, "Password": password})
+        require(bool(email and password), "Provide --email and LIBRARY_TEST_PASSWORD, or --auth-db.")
+    page = browser.submit("/Account/Login", {"Email": email, "Password": password})
     require(page.status == 200 and not page.parsed.errors, "Staff authentication failed")
     members = browser.request("/Members")
     require(members.status == 200 and "/account/" not in members.url.lower(),
             "The test account does not have staff access")
 
 
-def run(base_url, keep_data, email=None, invitation_file=None):
+def run(base_url, keep_data, email=None, auth_db=None):
     browser = Browser(base_url)
-    sign_in_staff(browser, email, invitation_file)
+    sign_in_staff(browser, email, auth_db)
     suffix = uuid.uuid4().hex[:8]
     prefix = "Smoke " + suffix
     today = dt.date.today()
@@ -358,14 +398,15 @@ def main():
     parser.add_argument("--base-url", default="http://localhost:5181")
     credentials = parser.add_mutually_exclusive_group(required=True)
     credentials.add_argument("--email", help="Existing staff test account. Read its password from LIBRARY_TEST_PASSWORD.")
-    credentials.add_argument("--staff-invitation-file", help="Register a temporary staff account using this local invitation file.")
+    credentials.add_argument("--auth-db", type=Path,
+                             help="Sign up a temporary account in this disposable authentication database and make it staff.")
     parser.add_argument("--disposable", action="store_true", required=True,
                         help="Confirm the server uses disposable library and authentication databases.")
     parser.add_argument("--keep-data", action="store_true",
                         help="Keep created records so you can verify them after restarting the app.")
     args = parser.parse_args()
     try:
-        run(args.base_url, args.keep_data, args.email, args.staff_invitation_file)
+        run(args.base_url, args.keep_data, args.email, args.auth_db)
     except (AssertionError, OSError, urllib.error.URLError, TimeoutError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         print("Use a disposable database. A failed run may leave its Smoke records for inspection.", file=sys.stderr)

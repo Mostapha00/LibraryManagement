@@ -47,7 +47,7 @@ INTRO = (
     "It helps a librarian organize books into categories, register members, "
     "record borrowing, and confirm book returns. The application also shows "
     "book availability, loan history, and overdue loans. Reader accounts browse the catalogue, "
-    "while invited staff accounts manage the library. It uses ASP.NET Core MVC "
+    "while staff accounts manage the library. It uses ASP.NET Core MVC "
     "and Entity Framework Core, with SQLite for the current local version. "
     "Four students can share the Books, Categories, Members, and Loans modules. "
     "A future phase will add an AI chatbot to recommend books and explain "
@@ -315,7 +315,7 @@ NOTES = """Library Desk diagram notes
 
 The diagrams describe phase 1 of the implemented project.
 Staff accounts manage the library. Reader accounts browse books and categories.
-Both roles sign up, log in, and log out. Staff sign-up requires an invitation.
+Both roles sign up, log in, and log out. Every sign-up is a reader; the make-staff command gives staff access.
 A Member is a borrower record, separate from an authentication account.
 The class diagram covers library domain classes. ASP.NET Core Identity accounts
 and roles live in the separate accounts.db database and are not shown in that diagram.

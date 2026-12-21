@@ -1,5 +1,4 @@
 @model LibraryManagement.Models.Account.RegisterViewModel
-@inject LibraryManagement.Data.StaffInvitation StaffInvitation
 @{
     Layout = "_AuthLayout";
     ViewData["Title"] = "Sign up";
@@ -36,15 +35,6 @@
             </div>
         </div>
         <p class="auth-hint" id="password-help">Use 10-128 characters, including an uppercase letter, a lowercase letter, and a number.</p>
-        @if (StaffInvitation.IsEnabled)
-        {
-        <div class="auth-staff-field form-field">
-            <label asp-for="StaffInvitationCode">Staff invitation code <span class="muted">(optional)</span></label>
-            <input asp-for="StaffInvitationCode" type="password" value="" autocomplete="off" maxlength="128" aria-describedby="staff-help" />
-            <span asp-validation-for="StaffInvitationCode"></span>
-            <p class="auth-hint" id="staff-help">Leave this empty for a reader account. Library staff can enter the invitation code provided by the library owner.</p>
-        </div>
-        }
         <button class="button auth-submit" type="submit">Create account</button>
     </form>
     <p class="auth-switch">Already registered? <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">Log in</a></p>

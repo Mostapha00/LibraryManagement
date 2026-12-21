@@ -31,7 +31,7 @@ $env:ASPNETCORE_ENVIRONMENT = "Development"
 
 Open http://localhost:5180. Press Ctrl+C only when you finish. This command uses the local SDK and the compiled Release build. Rebuild after source changes.
 
-Before rehearsing, sign up as staff using the code in App_Data/staff-invitation.txt. Keep that code private. Log in as staff for the management demo. Reader sign-up leaves the invitation blank.
+Before rehearsing, sign up an account for staff, then run .\make-staff.ps1 with its email in the LibraryManagement folder. Log in as staff for the management demo. Every other sign-up is a reader.
 
 Prepare a normal reader account too. Existing reader accounts can borrow without signing up again. Use a separate browser session for the reader so you can switch between reader and staff during the demonstration.
 
@@ -150,7 +150,7 @@ Why can it run without a global SDK installation? A local .NET SDK is prepared i
 
 How is the schema created? Library SQLite uses EnsureCreated for new databases and a small startup upgrade for ReaderMemberships in existing databases. Identity uses migrations in accounts.db. Library SQL Server uses its own migrations.
 
-Who can log in? Is AI included? Readers browse, borrow available books, and see their own loans. Invited staff manage the library and confirm returns. A ReaderMembership links the account to a new Member on the first successful borrowing. The AI chatbot is planned, not implemented.
+Who can log in? Is AI included? Readers browse, borrow available books, and see their own loans. Staff accounts, given staff access with the make-staff command, manage the library and confirm returns. A ReaderMembership links the account to a new Member on the first successful borrowing. The AI chatbot is planned, not implemented.
 
 Finish with this
 

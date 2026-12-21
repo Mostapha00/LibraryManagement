@@ -1,4 +1,9 @@
-param([switch]$SqlServer)
+param(
+    [switch]$SqlServer,
+    # Used by make-staff.ps1: change an account's role instead of starting the website.
+    [string]$MakeStaff,
+    [string]$MakeReader
+)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 
@@ -25,6 +30,12 @@ if (-not $installedCanRun) {
 }
 
 $provider = if ($SqlServer) { 'SqlServer' } else { 'Sqlite' }
-Write-Host "Starting Library Desk at http://localhost:5180 with $provider. Press Ctrl+C to stop."
-& $dotnetPath run --project (Join-Path $PSScriptRoot 'LibraryManagement.csproj') -- --Database:Provider=$provider
+$project = Join-Path $PSScriptRoot 'LibraryManagement.csproj'
+if ($MakeStaff -or $MakeReader) {
+    $roleArgs = if ($MakeStaff) { @('make-staff', $MakeStaff) } else { @('make-reader', $MakeReader) }
+    & $dotnetPath run --project $project -v q -- @roleArgs --Database:Provider=$provider
+} else {
+    Write-Host "Starting Library Desk at http://localhost:5180 with $provider. Press Ctrl+C to stop."
+    & $dotnetPath run --project $project -- --Database:Provider=$provider
+}
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

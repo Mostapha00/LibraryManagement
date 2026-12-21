@@ -1,7 +1,7 @@
 """Check account forms and role boundaries through real HTTP requests.
 
 Run only against disposable library and account databases. The suite leaves its
-test accounts in that disposable database and never prints passwords or invitation codes.
+test accounts in that disposable database and never prints passwords.
 """
 
 import argparse
@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-from smoke_test import PageParser, require, rejected_form, created_record, successful_save
+from smoke_test import PageParser, change_role, require, rejected_form, created_record, successful_save
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -105,13 +105,13 @@ def logout(browser):
 
 
 def assert_secret_fields_empty(page):
-    for field in ("Password", "ConfirmPassword", "StaffInvitationCode"):
+    for field in ("Password", "ConfirmPassword"):
         require(not page.parsed.inputs.get(field), f"The form redisplayed {field}")
 
 
-def account_fields(email, password, invitation=""):
+def account_fields(email, password):
     return {"FullName": "Authentication Test", "Email": email, "Password": password,
-            "ConfirmPassword": password, "StaffInvitationCode": invitation}
+            "ConfirmPassword": password}
 
 
 def stored_user(database, email):
@@ -141,9 +141,7 @@ def verify_existing(base_url, email):
     print("PASS: existing account login and logout after restart")
 
 
-def run(base_url, invitation_file, auth_db):
-    invitation = invitation_file.read_text(encoding="utf-8").strip()
-    require(bool(invitation), "The staff invitation file is empty")
+def run(base_url, auth_db):
     suffix = uuid.uuid4().hex[:12]
     password = "AccountTest9" + uuid.uuid4().hex
     reader_email = f"reader-{suffix}@example.test"
@@ -166,17 +164,16 @@ def run(base_url, invitation_file, auth_db):
         {"Password": "weak", "ConfirmPassword": "weak"},
         {"ConfirmPassword": password + "different"},
         {"FullName": "   "},
-        {"StaffInvitationCode": "invalid-staff-invitation"},
     ]
     for invalid in bad_values:
         page = anon.submit("/Account/Register", {**fields, **invalid})
         rejected_form(page, "Registration validation")
         assert_secret_fields_empty(page)
     require(stored_user(auth_db, reader_email) is None, "Invalid registration created an account")
-    print("PASS: registration validation and no password/invitation redisplay")
+    print("PASS: registration validation and no password redisplay")
 
     page = anon.submit("/Account/Register", {**fields, "Role": "Staff", "IsStaff": "true",
-        "ReturnUrl": "https://example.invalid/steal"}, follow=False)
+        "StaffInvitationCode": "any-old-invitation-code", "ReturnUrl": "https://example.invalid/steal"}, follow=False)
     local_redirect(page, "External registration return URL")
     page = anon.request(page.headers.get("Location", "/"))
     require(page.status == 200 and "/account/register" not in page.url.lower(), "Reader registration did not sign in")
@@ -208,14 +205,23 @@ def run(base_url, invitation_file, auth_db):
     require(stored_user(auth_db, reader_email)["NormalizedEmail"] == reader_email.upper(), "Email normalization failed")
 
     staff = Browser(base_url)
-    page = staff.submit("/Account/Register", account_fields(staff_email, password, invitation))
-    require(page.status == 200 and "/account/register" not in page.url.lower(), "Staff invitation registration failed")
+    page = staff.submit("/Account/Register", account_fields(staff_email, password))
+    require(page.status == 200 and "/account/register" not in page.url.lower(), "Second registration failed")
+    assert_storage(auth_db, staff_email, password, "Reader")
+    require(staff.request("/Members").status == 403, "A new account had staff access before make-staff")
+    code, _ = change_role(auth_db, "make-staff", f"missing-{suffix}@example.test")
+    require(code != 0, "make-staff succeeded for an email with no account")
+    code, output = change_role(auth_db, "make-staff", staff_email)
+    require(code == 0, "make-staff failed: " + output[-300:])
     assert_storage(auth_db, staff_email, password, "Staff")
+    logout(staff)
+    page = staff.submit("/Account/Login", {"Email": staff_email, "Password": password})
+    require(page.status == 200 and "/account/login" not in page.url.lower(), "Login after make-staff failed")
     require(stored_user(auth_db, staff_email)["PasswordHash"] != stored_user(auth_db, reader_email)["PasswordHash"],
             "Accounts with the same password should have different salted password hashes")
     for path in ("/", "/Members", "/Loans", "/Books/Create", "/Categories/Create"):
         require(staff.request(path).status == 200, "Staff access failed: " + path)
-    print("PASS: duplicate email rejected and invitation creates a staff account")
+    print("PASS: duplicate email rejected; sign-up makes readers and make-staff grants staff access")
 
     # Create a borrowing record with distinctive private information, then inspect a reader's page.
     private_name = "Private Borrower " + suffix
@@ -295,11 +301,18 @@ def run(base_url, invitation_file, auth_db):
     logout(staff)
     login_redirect(staff.request("/Members", follow=False), "Staff management route after logout")
 
+    code, output = change_role(auth_db, "make-reader", staff_email)
+    require(code == 0, "make-reader failed: " + output[-300:])
+    assert_storage(auth_db, staff_email, password, "Reader")
+    page = staff.submit("/Account/Login", {"Email": staff_email, "Password": password})
+    require(page.status == 200 and staff.request("/Members").status == 403, "make-reader left staff access")
+    logout(staff)
+    print("PASS: make-reader takes staff access away")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://localhost:5181")
-    parser.add_argument("--staff-invitation-file", type=Path)
     parser.add_argument("--auth-db", type=Path, help="Path to the running server's disposable authentication SQLite file.")
     parser.add_argument("--disposable", action="store_true", required=True,
                         help="Confirm that this server uses disposable library and authentication databases.")
@@ -309,11 +322,11 @@ def main():
         if args.verify_existing_email:
             verify_existing(args.base_url, args.verify_existing_email)
         else:
-            require(args.staff_invitation_file and args.auth_db, "Provide --staff-invitation-file and --auth-db")
+            require(args.auth_db, "Provide --auth-db")
             database = args.auth_db.resolve()
             require(database.is_file(), "Start the test server first so its authentication database exists")
             require(database.name.lower() != "accounts.db", "Use a disposable authentication file, not App_Data/accounts.db")
-            run(args.base_url, args.staff_invitation_file, database)
+            run(args.base_url, database)
     except (AssertionError, OSError, sqlite3.Error, urllib.error.URLError, TimeoutError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1

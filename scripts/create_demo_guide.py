@@ -124,8 +124,8 @@ story.append(Preformatted(COMMAND, STYLES["code"]))
 plain.append(COMMAND)
 p("Open <b>http://localhost:5180</b>. Press <b>Ctrl+C</b> only when you finish. "
   "This command uses the local SDK and the compiled Release build. Rebuild after source changes.", "small")
-p("Before rehearsing, sign up as staff using the code in <b>App_Data/staff-invitation.txt</b>. "
-  "Keep that code private. Log in as staff for the management demo. Reader sign-up leaves the invitation blank.", "small")
+p("Before rehearsing, sign up an account for staff, then run <b>.\\make-staff.ps1</b> with its email in the "
+  "LibraryManagement folder. Log in as staff for the management demo. Every other sign-up is a reader.", "small")
 
 heading("Use these fictional demo records")
 table([
@@ -214,7 +214,7 @@ p("<b>Why can it run without a global SDK installation?</b> A local .NET SDK is 
   "The SDK builds the code, and its runtime runs the compiled application.")
 p("<b>How is the schema created?</b> Library SQLite uses EnsureCreated. Identity uses migrations in "
   "accounts.db. Library SQL Server uses its own migrations.")
-p("<b>Who can log in? Is AI included?</b> Readers browse the catalogue. Invited staff manage the library. "
+p("<b>Who can log in? Is AI included?</b> Readers browse the catalogue. Staff accounts, given staff access with the make-staff command, manage the library. "
   "Accounts are separate from Member borrower records. The AI chatbot is planned, not implemented.")
 
 heading("Finish with this")

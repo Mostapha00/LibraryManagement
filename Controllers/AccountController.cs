@@ -16,15 +16,13 @@ public class AccountController : Controller
     private readonly UserManager<ApplicationUser> _users;
     private readonly SignInManager<ApplicationUser> _signIn;
     private readonly AuthenticationDbContext _context;
-    private readonly StaffInvitation _invitation;
 
     public AccountController(UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn,
-        AuthenticationDbContext context, StaffInvitation invitation)
+        AuthenticationDbContext context)
     {
         _users = users;
         _signIn = signIn;
         _context = context;
-        _invitation = invitation;
     }
 
     [AllowAnonymous, HttpGet]
@@ -68,10 +66,6 @@ public class AccountController : Controller
     {
         if (User.Identity?.IsAuthenticated == true) return RedirectToAction("Index", "Home");
         model.ReturnUrl = SafeReturnUrl(model.ReturnUrl);
-        var staffRequested = !string.IsNullOrWhiteSpace(model.StaffInvitationCode);
-        if (staffRequested && !_invitation.IsValid(model.StaffInvitationCode))
-            ModelState.AddModelError(nameof(model.StaffInvitationCode), "The staff invitation code is invalid.");
-
         if (ModelState.IsValid)
         {
             var user = new ApplicationUser
@@ -88,7 +82,8 @@ public class AccountController : Controller
                 var created = await _users.CreateAsync(user, model.Password);
                 if (created.Succeeded)
                 {
-                    var assigned = await _users.AddToRoleAsync(user, staffRequested ? AuthRoles.Staff : AuthRoles.Reader);
+                    // Every sign-up is a reader. Staff access comes from the make-staff command.
+                    var assigned = await _users.AddToRoleAsync(user, AuthRoles.Reader);
                     if (!assigned.Succeeded)
                         throw new InvalidOperationException("The account role could not be assigned.");
                     await transaction.CommitAsync();
@@ -106,13 +101,11 @@ public class AccountController : Controller
             }
         }
 
-        // Password values and invitation codes never return in rendered HTML.
+        // Password values never return in rendered HTML.
         model.Password = string.Empty;
         model.ConfirmPassword = string.Empty;
-        model.StaffInvitationCode = null;
         ClearSecretValue(nameof(model.Password));
         ClearSecretValue(nameof(model.ConfirmPassword));
-        ClearSecretValue(nameof(model.StaffInvitationCode));
         return View(model);
     }
 

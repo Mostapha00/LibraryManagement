@@ -1,8 +1,8 @@
 """Exercise reader borrowing through HTTP against disposable SQLite databases.
 
 The suite creates staff, readers, books, members, and loans. Test records remain
-in the disposable databases for inspection. Passwords and invitation codes are
-never printed. Database connections are read-only; mutations use the app forms.
+in the disposable databases for inspection. Passwords are never printed. Database
+connections are read-only; mutations use the app forms and its make-staff command.
 """
 
 import argparse
@@ -18,7 +18,7 @@ import uuid
 from auth_smoke_test import (
     Browser, account_fields, local_redirect, login_redirect, logout, stored_user,
 )
-from smoke_test import created_record, rejected_form, require, successful_save
+from smoke_test import created_record, make_staff, rejected_form, require, successful_save
 
 
 def rows(database, sql, parameters=()):
@@ -40,10 +40,10 @@ def library_counts(database):
                  for table in ("Members", "Loans", "ReaderMemberships"))
 
 
-def register(base_url, email, password, name, invitation=""):
+def register(base_url, email, password, name):
     browser = Browser(base_url)
     page = browser.submit("/Account/Register", {
-        **account_fields(email, password, invitation), "FullName": name,
+        **account_fields(email, password), "FullName": name,
     })
     require(page.status == 200 and "/account/register" not in page.url.lower()
             and not page.parsed.errors, "Test account registration failed")
@@ -54,7 +54,7 @@ def login(base_url, email, password):
     browser = Browser(base_url)
     page = browser.submit("/Account/Login", {"Email": email, "Password": password})
     require(page.status == 200 and "/account/login" not in page.url.lower(),
-            "Existing reader account could not log in")
+            "Existing account could not log in")
     return browser
 
 
@@ -70,9 +70,7 @@ def assert_my_loans(page):
     require(not page.parsed.errors, "My loans contains a validation error")
 
 
-def run(base_url, invitation_file, auth_db, library_db):
-    invitation = invitation_file.read_text(encoding="utf-8").strip()
-    require(bool(invitation), "The staff invitation file is empty")
+def run(base_url, auth_db, library_db):
     suffix = uuid.uuid4().hex[:12]
     password = "ReaderTest9" + uuid.uuid4().hex
     today = dt.date.today()
@@ -81,8 +79,10 @@ def run(base_url, invitation_file, auth_db, library_db):
     reader_name = "Reader Borrower " + suffix
     legacy_name = "Private Legacy Borrower " + suffix
 
-    staff = register(base_url, f"staff-{suffix}@example.test", password,
-                     "Reader Test Staff", invitation)
+    staff_email = f"staff-{suffix}@example.test"
+    register(base_url, staff_email, password, "Reader Test Staff")
+    make_staff(auth_db, staff_email)
+    staff = login(base_url, staff_email, password)
     category_id = created_record(staff, "Categories", {
         "Name": "Reader Test " + suffix, "Description": "Disposable reader tests",
     }, "Reader Test " + suffix)
@@ -273,7 +273,6 @@ def run(base_url, invitation_file, auth_db, library_db):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://localhost:5181")
-    parser.add_argument("--staff-invitation-file", type=Path, required=True)
     parser.add_argument("--auth-db", type=Path, required=True)
     parser.add_argument("--library-db", type=Path, required=True)
     parser.add_argument("--disposable", action="store_true", required=True,
@@ -286,7 +285,7 @@ def main():
         require(auth_db.name.lower() != "accounts.db" and library_db.name.lower() != "library.db",
                 "Refusing to use the normal accounts.db or library.db file")
         require(auth_db != library_db, "Use separate account and library database files")
-        run(args.base_url, args.staff_invitation_file, auth_db, library_db)
+        run(args.base_url, auth_db, library_db)
     except (AssertionError, OSError, sqlite3.Error, urllib.error.URLError, TimeoutError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1

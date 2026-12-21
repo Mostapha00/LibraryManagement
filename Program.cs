@@ -6,7 +6,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.RateLimiting;
 
-var builder = WebApplication.CreateBuilder(args);
+// `make-staff <email>` and `make-reader <email>` change an account's role, then exit (see make-staff.ps1).
+var roleCommand = AccountRoleCommand.Parse(args);
+var builder = WebApplication.CreateBuilder(roleCommand?.AppArgs ?? args);
+if (roleCommand is not null) builder.Logging.ClearProviders();
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
@@ -16,7 +19,6 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddDbContext<AuthenticationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("AuthenticationConnection")
         ?? throw new InvalidOperationException("Set ConnectionStrings:AuthenticationConnection.")));
-builder.Services.AddSingleton<StaffInvitation>();
 builder.Services.AddSingleton<CoverImageStore>();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
@@ -122,7 +124,12 @@ app.UseAuthorization();
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
 
 Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "App_Data"));
-await AuthenticationSetup.InitializeAsync(app.Services, app.Environment, app.Configuration);
+await AuthenticationSetup.InitializeAsync(app.Services, app.Environment);
+if (roleCommand is not null)
+{
+    Environment.ExitCode = await roleCommand.RunAsync(app.Services);
+    return;
+}
 
 // Identity has its own database, so adding accounts preserves the existing catalogue.
 using (var scope = app.Services.CreateScope())

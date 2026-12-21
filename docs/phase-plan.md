@@ -4,7 +4,7 @@
 
 Phase 1 is the current project. Staff manage categories, book copies, members, and loans. Signed-in readers search and browse the catalogue, borrow available copies for 14 days, and see their own active and returned loans in My loans. Staff confirm physical returns.
 
-Both roles use sign-up, login, and logout. A normal sign-up creates a Reader account. A valid staff invitation code creates a Staff account. Accounts use ASP.NET Core Identity in a separate SQLite database, while the existing library records remain in their original database. A ReaderMembership links an account ID to a Member after the first successful borrowing. The app does not link existing members by email.
+Both roles use sign-up, login, and logout. Every sign-up creates a Reader account. The library owner gives an account staff access with the `make-staff.ps1` command. Accounts use ASP.NET Core Identity in a separate SQLite database, while the existing library records remain in their original database. A ReaderMembership links an account ID to a Member after the first successful borrowing. The app does not link existing members by email.
 
 Book descriptions, categories, language, and tags are ordinary catalogue fields. They also provide useful information for a later recommendation feature.
 
