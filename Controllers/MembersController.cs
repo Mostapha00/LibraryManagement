@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace LibraryManagement.Controllers;
 
-[Authorize(Roles = AuthRoles.Staff)]
+[Authorize(Policy = "Desk")]
 public class MembersController : Controller
 {
     private readonly ApplicationDbContext _context;

@@ -18,7 +18,7 @@ public class HomeController : Controller
     [Authorize]
     public async Task<IActionResult> Index()
     {
-        if (!User.IsInRole(AuthRoles.Staff))
+        if (!User.AtDesk())
             return RedirectToAction("Index", "Books");
         var today = DateTime.Today;
         var model = new DashboardViewModel

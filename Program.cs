@@ -19,6 +19,7 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddDbContext<AuthenticationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("AuthenticationConnection")
         ?? throw new InvalidOperationException("Set ConnectionStrings:AuthenticationConnection.")));
+builder.Services.AddScoped<AccountAccess>();
 builder.Services.AddSingleton<CoverImageStore>();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
@@ -50,13 +51,16 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
-    options.ValidationInterval = TimeSpan.FromMinutes(5));
+    options.ValidationInterval = TimeSpan.Zero);
 builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = secureCookie);
 builder.Services.AddAuthorization(options =>
 {
     // New endpoints remain staff-only unless they explicitly opt into reader access.
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
-        .RequireAuthenticatedUser().RequireRole(AuthRoles.Staff).Build();
+        .RequireAuthenticatedUser().RequireRole(AuthRoles.Staff, AuthRoles.Admin).Build();
+    options.AddPolicy("Desk", options.FallbackPolicy);
+    options.AddPolicy("Reading", p => p.RequireRole(AuthRoles.Reader));
+    options.AddPolicy("Administration", p => p.RequireRole(AuthRoles.Admin));
 });
 
 var accountPermitLimit = builder.Configuration.GetValue("Authentication:RateLimitPermitLimit", 30);
@@ -83,7 +87,10 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var provider = builder.Configuration["Database:Provider"] ?? "Sqlite";
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+builder.Services.AddDbContext<SqliteLibrary>(o => o.UseSqlite(builder.Configuration.GetConnectionString("SqliteConnection")));
+if (provider == "Sqlite")
+    builder.Services.AddScoped<ApplicationDbContext>(sp => sp.GetRequiredService<SqliteLibrary>());
+else builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     switch (provider)
     {
@@ -137,9 +144,19 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     if (provider == "Sqlite")
     {
-        await db.Database.EnsureCreatedAsync();
-        await SqliteSchemaUpgrades.AddReaderMembershipsAsync(db);
-        await SqliteSchemaUpgrades.AddBookCoverImagesAsync(db);
+        // Adopt the pre-migrations catalogue only when the original tables exist.
+        var legacy = await db.Database.SqlQueryRaw<int>(
+            "SELECT COUNT(*) AS Value FROM sqlite_master WHERE type='table' AND name IN ('Books','Loans','Members','Categories')").SingleAsync();
+        if (legacy == 4 && !(await db.Database.GetAppliedMigrationsAsync()).Any())
+        {
+            await SqliteSchemaUpgrades.AddReaderMembershipsAsync(db);
+            await SqliteSchemaUpgrades.AddBookCoverImagesAsync(db);
+            await db.Database.ExecuteSqlRawAsync("""
+                CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" ("MigrationId" TEXT PRIMARY KEY, "ProductVersion" TEXT NOT NULL);
+                INSERT OR IGNORE INTO "__EFMigrationsHistory" VALUES ('20261221155248_CatalogueBaseline','8.0.34');
+                """);
+        }
+        await db.Database.MigrateAsync();
     }
     else
     {

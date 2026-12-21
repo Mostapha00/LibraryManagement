@@ -1,0 +1,24 @@
+@model List<LibraryManagement.Controllers.AccountRow>
+@{ ViewData["Title"] = "User management"; }
+<h1>User management</h1>
+<p>Changing access signs the account out on its next request.</p>
+@foreach (var account in Model)
+{
+    <form asp-action="Change" method="post" class="tile inline">
+        <input type="hidden" name="id" value="@account.Id"/>
+        <div><strong>@account.Name</strong><br/>@account.Email</div>
+        <select aria-label="Role for @account.Email" name="role">
+            @foreach(var role in AuthRoles.All){<option selected="@(account.Role == role)">@role</option>}
+        </select>
+        <select aria-label="Access for @account.Email" name="enabled">
+            <option value="true">Active</option>
+            <option value="false" selected="@(account.LockoutEnd == DateTimeOffset.MaxValue)">Disabled</option>
+        </select>
+        <button class="button">Save access</button>
+    </form>
+}
+<h2>Recent audit log</h2>
+@foreach (AuditEntry entry in ViewBag.Audit)
+{
+    <p>@entry.AtUtc.ToString("u") ? @entry.Actor ? @entry.Action</p>
+}

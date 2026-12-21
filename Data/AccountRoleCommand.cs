@@ -10,7 +10,7 @@ namespace LibraryManagement.Data;
 /// </summary>
 public sealed record AccountRoleCommand(string Role, string? Email, string[] AppArgs)
 {
-    public const string Usage = "Usage: make-staff <email>   or   make-reader <email>";
+    public const string Usage = "Usage: make-admin <email> or make-staff <email>   or   make-reader <email>";
 
     /// <summary>Returns the command when the arguments start with one, otherwise null.</summary>
     public static AccountRoleCommand? Parse(string[] args)
@@ -18,6 +18,7 @@ public sealed record AccountRoleCommand(string Role, string? Email, string[] App
         if (args.Length == 0) return null;
         var role = args[0].ToLowerInvariant() switch
         {
+            "make-admin" => AuthRoles.Admin,
             "make-staff" => AuthRoles.Staff,
             "make-reader" => AuthRoles.Reader,
             _ => null,
@@ -45,31 +46,10 @@ public sealed record AccountRoleCommand(string Role, string? Email, string[] App
             return 1;
         }
 
-        var otherRole = Role == AuthRoles.Staff ? AuthRoles.Reader : AuthRoles.Staff;
-        var roles = await users.GetRolesAsync(user);
-        if (roles.Contains(Role) && !roles.Contains(otherRole))
-        {
-            Console.WriteLine($"{user.Email} is already a {Role.ToLowerInvariant()} account. Nothing changed.");
-            return 0;
-        }
-
-        var context = scope.ServiceProvider.GetRequiredService<AuthenticationDbContext>();
-        await using var transaction = await context.Database.BeginTransactionAsync();
-        if (!roles.Contains(Role)) Check(await users.AddToRoleAsync(user, Role));
-        if (roles.Contains(otherRole)) Check(await users.RemoveFromRoleAsync(user, otherRole));
-        // A new security stamp makes open sessions pick up the new role at their next check.
-        Check(await users.UpdateSecurityStampAsync(user));
-        await transaction.CommitAsync();
-
-        Console.WriteLine($"{user.Email} is now a {Role.ToLowerInvariant()} account. " +
-            "If they are logged in, they should log out and log in again.");
+        var access = scope.ServiceProvider.GetRequiredService<AccountAccess>();
+        var error = await access.Change(user.Id, Role, null, "Local CLI");
+        if (error != null) { Console.Error.WriteLine(error); return 1; }
+        Console.WriteLine($"{user.Email} is now a {Role} account.");
         return 0;
-    }
-
-    private static void Check(IdentityResult result)
-    {
-        if (!result.Succeeded)
-            throw new InvalidOperationException("The account role could not be changed: " +
-                string.Join(" ", result.Errors.Select(error => error.Description)));
     }
 }

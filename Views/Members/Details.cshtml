@@ -10,8 +10,8 @@
     if (lateLoans.Count > 0)
     {
         var titles = string.Join("\n", lateLoans.Select(l => $"  • {l.Book?.Title} (due {l.DueOn:d MMMM})"));
-        var body = $"Hi {firstName},\n\nJust a friendly note from Library Desk. {(lateLoans.Count == 1 ? "This book was" : "These books were")} due back a little while ago:\n\n{titles}\n\nNo stress, whenever you can bring {(lateLoans.Count == 1 ? "it" : "them")} in, the next reader will be very happy.\n\nHappy reading!";
-        reminder = $"mailto:{Model.Email}?subject={Uri.EscapeDataString("A gentle reminder from Library Desk")}&body={Uri.EscapeDataString(body)}";
+        var body = $"Hi {firstName},\n\nJust a friendly note from LIBRA. {(lateLoans.Count == 1 ? "This book was" : "These books were")} due back a little while ago:\n\n{titles}\n\nNo stress, whenever you can bring {(lateLoans.Count == 1 ? "it" : "them")} in, the next reader will be very happy.\n\nHappy reading!";
+        reminder = $"mailto:{Model.Email}?subject={Uri.EscapeDataString("A gentle reminder from LIBRA")}&body={Uri.EscapeDataString(body)}";
     }
     var firstLoan = loans.LastOrDefault();
     var favouriteTitle = loans.GroupBy(l => l.Book?.Title).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault();
@@ -65,7 +65,7 @@
                         <span>Most loved <b>@(favouriteTitle ?? "still deciding")</b></span>
                     </div>
                     <span class="signature-line"><span class="signature">@Model.FullName</span></span>
-                    <small>If found, please return to the Library Desk front desk.</small>
+                    <small>If found, please return to the LIBRA front desk.</small>
                 </div>
             </div>
         </div>

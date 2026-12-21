@@ -1,7 +1,7 @@
 @model IReadOnlyList<Category>
 @{
     ViewData["Title"] = "Categories";
-    var isStaff = User.IsInRole(AuthRoles.Staff);
+    var isStaff = User.AtDesk();
     var totalBooks = Model.Sum(c => c.Books.Count);
 }
 <div class="page-heading">

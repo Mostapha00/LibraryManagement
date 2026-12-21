@@ -46,7 +46,7 @@ public class BooksController : Controller
     public async Task<IActionResult> Details(int id)
     {
         IQueryable<Book> query = _context.Books.AsNoTracking().Include(b => b.Category);
-        query = User.IsInRole(AuthRoles.Staff)
+        query = User.AtDesk()
             ? query.Include(b => b.Loans).ThenInclude(l => l.Member)
             : query.Include(b => b.Loans.Where(l => l.ReturnedOn == null));
         var book = await query.FirstOrDefaultAsync(b => b.Id == id);

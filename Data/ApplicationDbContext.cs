@@ -8,6 +8,7 @@ public class ApplicationDbContext : DbContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 
+    protected ApplicationDbContext(DbContextOptions options) : base(options) { }
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Book> Books => Set<Book>();
     public DbSet<Member> Members => Set<Member>();

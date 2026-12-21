@@ -1,7 +1,7 @@
 @model Book
 @{
     ViewData["Title"] = Model.Title;
-    var isStaff = User.IsInRole(AuthRoles.Staff);
+    var isStaff = User.AtDesk();
     var summary = new BookSummary { Id = Model.Id, Title = Model.Title, Author = Model.Author, CategoryName = Model.Category?.Name ?? "Unsorted", IsAvailable = Model.IsAvailable, CoverImagePath = Model.CoverImagePath };
     Func<string?, string> code = s => string.IsNullOrWhiteSpace(s) ? "---" : new string(s.Where(char.IsLetter).Take(3).ToArray()).ToUpperInvariant().PadRight(3, '-');
     var surname = Model.Author.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
@@ -14,7 +14,7 @@
     <div class="book-stage" data-book-stage>
         <div class="book-3d">
             <div class="book-inside" aria-hidden="true">
-                <span class="ex-libris">Ex libris<br /><b>Library Desk</b></span>
+                <span class="ex-libris">Ex libris<br /><b>LIBRA</b></span>
                 <span class="inside-title">@Model.Title</span>
                 <span class="inside-rule"></span>
                 <span class="inside-author">@Model.Author</span>

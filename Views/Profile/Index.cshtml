@@ -1,0 +1,15 @@
+@model LibraryManagement.Controllers.ProfileInput
+@{ ViewData["Title"] = "My profile"; }
+<p class="eyebrow">@string.Join(", ", AuthRoles.All.Where(User.IsInRole))</p>
+<h1>My profile</h1>
+<form asp-action="Index" method="post" class="tile stack">
+    <div asp-validation-summary="All" role="alert"></div>
+    <label>Full name<input asp-for="FullName" autocomplete="name"/></label>
+    <label>Sign-in email<input asp-for="Email" autocomplete="email"/></label>
+    <label>Current password<input type="password" name="CurrentPassword" required autocomplete="current-password"/></label>
+    <h2>Change password</h2>
+    <p>Leave both fields empty to keep your password. Use at least 10 characters with uppercase, lowercase and a digit.</p>
+    <label>New password<input type="password" name="NewPassword" autocomplete="new-password"/></label>
+    <label>Confirm new password<input type="password" name="ConfirmPassword" autocomplete="new-password"/></label>
+    <button class="button">Save profile</button>
+</form>

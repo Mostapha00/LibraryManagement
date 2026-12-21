@@ -1,16 +1,19 @@
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var signedIn = User.Identity?.IsAuthenticated == true;
-    var isStaff = User.IsInRole(AuthRoles.Staff);
+    var isStaff = User.AtDesk();
+    var admin = User.IsInRole(AuthRoles.Admin);
     var navigation = new[]
     {
+        (Controller: "Users", Label: "User management", Icon: "members"),
+        (Controller: "Profile", Label: "My profile", Icon: "profile"),
         (Controller: "Home", Label: "Overview", Icon: "overview"),
         (Controller: "Books", Label: "Books", Icon: "books"),
         (Controller: "Categories", Label: "Categories", Icon: "categories"),
         (Controller: "Members", Label: "Members", Icon: "members"),
         (Controller: "Loans", Label: "Loans", Icon: "loans"),
         (Controller: "MyLoans", Label: "My loans", Icon: "loans")
-    }.Where(item => signedIn && (isStaff ? item.Controller != "MyLoans" : item.Controller is "Books" or "Categories" or "MyLoans")).ToArray();
+    }.Where(item => signedIn && (item.Controller == "Profile" || (item.Controller == "Users" ? admin : isStaff ? item.Controller != "MyLoans" : item.Controller is "Books" or "Categories" or "MyLoans"))).ToArray();
     var deskNotes = new[]
     {
         "Every returned book is a small favour to the next reader.",
@@ -44,32 +47,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#1e2a44" />
     <meta name="color-scheme" content="light dark" />
-    <title>@ViewData["Title"] | Library Desk</title>
+    <title>@ViewData["Title"] | LIBRA</title>
     <script>try { var t = localStorage.getItem('ld-theme'); if (t === 'day' || t === 'night') document.documentElement.setAttribute('data-theme', t); } catch (e) { }</script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/libra.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="app-shell">
         <aside class="sidebar">
-            <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Library Desk home">
+            <a class="brand" asp-controller="Home" asp-action="Index" aria-label="LIBRA home">
                 <span class="brand-mark" aria-hidden="true">
                     <svg viewBox="0 0 32 32" fill="none"><path d="M5 6h8c2 0 3 1 3 3v18c0-2-1-3-3-3H5V6Zm22 0h-8c-2 0-3 1-3 3v18c0-2 1-3 3-3h8V6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
                 </span>
-                <span><strong>Library Desk</strong><small>A small lending library</small></span>
+                <span><strong>LIBRA</strong><small>Discover. Read. Connect.</small></span>
             </a>
-            <p class="nav-label">The catalogue</p>
-            <nav class="main-nav" aria-label="Main navigation">
+            <p class="nav-label">@(admin ? "Administration" : isStaff ? "Staff" : "Reader")</p>
+            <nav id="navigation" class="main-nav" aria-label="Main navigation">
                 @for (var i = 0; i < navigation.Length; i++)
                 {
                     var item = navigation[i];
                     var isActive = currentController == item.Controller;
-                    <a asp-controller="@item.Controller" asp-action="Index" class="nav-link @(isActive ? "active" : "")" aria-current="@(isActive ? "page" : null)">
+                    <a title="@item.Label" aria-label="@item.Label" asp-controller="@item.Controller" asp-action="Index" class="nav-link @(isActive ? "active" : "")" aria-current="@(isActive ? "page" : null)">
                         <span class="drawer-plate">
                             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                 @switch (item.Icon)
                                 {
+                                    case "profile":
+                                        <circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+                                        break;
                                     case "overview":
                                         <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
                                         break;
@@ -101,6 +108,7 @@
         </aside>
         <div class="main-shell">
             <header class="topbar">
+                <button class="menu-toggle" aria-controls="navigation" aria-expanded="true" aria-label="Toggle sidebar">&#9776;</button>
                 <span class="topbar-label">@(isStaff ? "Front desk" : "Catalogue") <span aria-hidden="true">/</span> @ViewData["Title"]</span>
                 <div class="topbar-tools">
                     <button type="button" class="finder-button" data-open-palette aria-haspopup="dialog">
@@ -116,7 +124,7 @@
                     @if (signedIn)
                     {
                         <div class="account-menu">
-                            <span class="account-identity"><strong title="@User.Identity?.Name">@User.Identity?.Name</strong><small>@(isStaff ? "Library staff" : "Reader")</small></span>
+                            <span class="account-identity"><strong title="@User.Identity?.Name">@User.Identity?.Name</strong><small>@(admin ? "Admin" : isStaff ? "Library staff" : "Reader")</small></span>
                             <form asp-controller="Account" asp-action="Logout" method="post">
                                 <button type="submit" class="button button-secondary">Log out</button>
                             </form>
@@ -129,9 +137,10 @@
                 </div>
             </header>
             <main id="main-content" class="main-content" tabindex="-1">
+                @if (TempData["Error"] is string error) { <p role="alert" class="tile">@error</p> }
                 @RenderBody()
             </main>
-            <footer class="footer"><span>Library Desk</span><span>Please return books on time. Someone is waiting.</span></footer>
+            <footer class="footer"><span>LIBRA</span><span>Please return books on time. Someone is waiting.</span></footer>
         </div>
     </div>
 

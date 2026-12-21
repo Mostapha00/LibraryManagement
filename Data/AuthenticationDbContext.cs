@@ -9,6 +9,7 @@ public class AuthenticationDbContext : IdentityDbContext<ApplicationUser>
 {
     public AuthenticationDbContext(DbContextOptions<AuthenticationDbContext> options) : base(options) { }
 
+    public DbSet<AuditEntry> Audit => Set<AuditEntry>();
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

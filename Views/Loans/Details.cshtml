@@ -51,7 +51,7 @@
                 if (Model.IsOverdue)
                 {
                     var first = (Model.Member?.FullName ?? "there").Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "there";
-                    var body = $"Hi {first},\n\nJust a friendly note from Library Desk: \"{Model.Book?.Title}\" was due back on {Model.DueOn:d MMMM}.\n\nNo stress, whenever you can bring it in, the next reader will be very happy.\n\nHappy reading!";
+                    var body = $"Hi {first},\n\nJust a friendly note from LIBRA: \"{Model.Book?.Title}\" was due back on {Model.DueOn:d MMMM}.\n\nNo stress, whenever you can bring it in, the next reader will be very happy.\n\nHappy reading!";
                     var reminderHref = $"mailto:{Model.Member?.Email}?subject={Uri.EscapeDataString($"A gentle reminder: {Model.Book?.Title}")}&body={Uri.EscapeDataString(body)}";
                     <a class="button button-reminder" href="@reminderHref">Write a reminder</a>
                 }

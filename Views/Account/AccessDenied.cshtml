@@ -1,6 +1,6 @@
 @{
     Layout = "_AuthLayout";
-    var isStaff = User.IsInRole(AuthRoles.Staff);
+    var isStaff = User.AtDesk();
     ViewData["Title"] = isStaff ? "Reader access required" : "Staff access required";
 }
 <section class="auth-card auth-denied" aria-labelledby="denied-heading">

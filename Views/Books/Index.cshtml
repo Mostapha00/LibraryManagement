@@ -1,7 +1,7 @@
 @model IEnumerable<Book>
 @{
     ViewData["Title"] = "Books";
-    var isStaff = User.IsInRole(AuthRoles.Staff);
+    var isStaff = User.AtDesk();
     var books = Model.ToList();
     var query = ViewBag.SearchQuery as string;
     var categories = ViewBag.CategoryId as SelectList;

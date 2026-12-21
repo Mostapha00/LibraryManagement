@@ -437,3 +437,17 @@
         });
     }
 })();
+
+(() => {
+    const toggle = document.querySelector('.menu-toggle');
+    function apply(collapsed) {
+        document.body.classList.toggle('compact', collapsed);
+        toggle.setAttribute('aria-expanded', String(!collapsed));
+    }
+    try { apply((localStorage.getItem('libra-nav') ?? (innerWidth <= 800 ? '1' : '0')) === '1'); } catch {}
+    toggle.onclick = () => {
+        apply(!document.body.classList.contains('compact'));
+        try { localStorage.setItem('libra-nav', document.body.classList.contains('compact') ? '1' : '0'); } catch {}
+    };
+    document.addEventListener('submit', e => e.target.setAttribute('aria-busy', 'true'));
+})();

@@ -22,7 +22,7 @@
     Func<Loan, string> reminderFor = loan =>
     {
         var first = (loan.Member?.FullName ?? "there").Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "there";
-        var body = $"Hi {first},\n\nJust a friendly note from Library Desk: \"{loan.Book?.Title}\" was due back on {loan.DueOn:d MMMM}.\n\nNo stress, whenever you can bring it in, the next reader will be very happy.\n\nHappy reading!";
+        var body = $"Hi {first},\n\nJust a friendly note from LIBRA: \"{loan.Book?.Title}\" was due back on {loan.DueOn:d MMMM}.\n\nNo stress, whenever you can bring it in, the next reader will be very happy.\n\nHappy reading!";
         return $"mailto:{loan.Member?.Email}?subject={Uri.EscapeDataString($"A gentle reminder: {loan.Book?.Title}")}&body={Uri.EscapeDataString(body)}";
     };
     var groups = new[]

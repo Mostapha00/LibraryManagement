@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LibraryManagement.Controllers;
 
-[Authorize(Roles = AuthRoles.Reader)]
+[Authorize(Policy = "Reading")]
 public class MyLoansController : Controller
 {
     private readonly ApplicationDbContext _context;

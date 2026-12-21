@@ -14,7 +14,7 @@ public static class AuthenticationSetup
         await context.Database.MigrateAsync();
 
         var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-        foreach (var role in new[] { AuthRoles.Reader, AuthRoles.Staff })
+        foreach (var role in AuthRoles.All)
         {
             if (await roles.RoleExistsAsync(role)) continue;
             var result = await roles.CreateAsync(new IdentityRole(role));
