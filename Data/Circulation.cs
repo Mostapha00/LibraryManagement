@@ -6,7 +6,7 @@ namespace LibraryManagement.Data;
 // Call queue operations inside the catalogue write transaction.
 public class Circulation(ApplicationDbContext db, AuthenticationDbContext auth)
 {
-    public async Task<LibraryOptions> Options() => await db.Settings.FirstOrDefaultAsync() ?? new();
+    public async Task<LibraryOptions> Options() => await db.Settings.SingleOrDefaultAsync() ?? new();
 
     public async Task<string?> Owner(int memberId) => await db.ReaderMemberships
         .Where(m => m.MemberId == memberId).Select(m => m.UserId).SingleOrDefaultAsync();
@@ -60,6 +60,14 @@ public class Circulation(ApplicationDbContext db, AuthenticationDbContext auth)
         foreach (var id in await db.Holds.Select(h => h.BookId).Distinct().ToListAsync())
             await Allocate(id);
         var today = DateTime.Today;
+        var challenge = $"monthly-{today:yyyyMM}";
+        var recipients = await (from u in auth.Users join ur in auth.UserRoles on u.Id equals ur.UserId
+                                join r in auth.Roles on ur.RoleId equals r.Id
+                                where r.Name == AuthRoles.Reader && u.LockoutEnd != DateTimeOffset.MaxValue
+                                select u.Id).ToListAsync();
+        var sent = await db.Notices.Where(n => n.EventKey == challenge).Select(n => n.UserId).ToListAsync();
+        foreach (var id in recipients.Except(sent))
+            Tell(id, $"{today:MMMM} reading challenge ? Finish two books on your bookshelf.", challenge);
         var due = await (from l in db.Loans join m in db.ReaderMemberships on l.MemberId equals m.MemberId
                          where l.ReturnedOn == null && l.DueOn <= today.AddDays(3)
                          select new { l.Id, l.DueOn, l.Book!.Title, m.UserId }).ToListAsync();

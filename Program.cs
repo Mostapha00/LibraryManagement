@@ -6,12 +6,13 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.RateLimiting;
 
-// `make-staff <email>` and `make-reader <email>` change an account's role, then exit (see make-staff.ps1).
+// Local role commands change an existing account and then exit.
 var roleCommand = AccountRoleCommand.Parse(args);
 var builder = WebApplication.CreateBuilder(roleCommand?.AppArgs ?? args);
 if (roleCommand is not null) builder.Logging.ClearProviders();
 builder.Services.AddControllersWithViews(options =>
 {
+    options.Filters.Add<DeskAuditFilter>();
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     options.Filters.Add(new ResponseCacheAttribute { NoStore = true, Location = ResponseCacheLocation.None });
 });
@@ -21,6 +22,7 @@ builder.Services.AddDbContext<AuthenticationDbContext>(options =>
         ?? throw new InvalidOperationException("Set ConnectionStrings:AuthenticationConnection.")));
 builder.Services.AddScoped<AccountAccess>();
 builder.Services.AddScoped<Circulation>();
+builder.Services.AddScoped<Discovery>();
 builder.Services.AddHostedService<ReminderWorker>();
 builder.Services.AddSingleton<CoverImageStore>();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -51,9 +53,18 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = true;
+    // Reject revoked sessions immediately without reissuing every valid cookie.
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        var manager = context.HttpContext.RequestServices.GetRequiredService<SignInManager<ApplicationUser>>();
+        var user = await manager.ValidateSecurityStampAsync(context.Principal);
+        if (user == null || AccountAccess.Disabled(user))
+        {
+            context.RejectPrincipal();
+            await manager.SignOutAsync();
+        }
+    };
 });
-builder.Services.Configure<SecurityStampValidatorOptions>(options =>
-    options.ValidationInterval = TimeSpan.Zero);
 builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = secureCookie);
 builder.Services.AddAuthorization(options =>
 {
@@ -92,18 +103,11 @@ var provider = builder.Configuration["Database:Provider"] ?? "Sqlite";
 builder.Services.AddDbContext<SqliteLibrary>(o => o.UseSqlite(builder.Configuration.GetConnectionString("SqliteConnection")));
 if (provider == "Sqlite")
     builder.Services.AddScoped<ApplicationDbContext>(sp => sp.GetRequiredService<SqliteLibrary>());
-else builder.Services.AddDbContext<ApplicationDbContext>(options =>
-{
-    switch (provider)
-    {
-
-        case "SqlServer":
-            options.UseSqlServer(builder.Configuration.GetConnectionString("SqlServerConnection"));
-            break;
-        default:
-            throw new InvalidOperationException("Database:Provider must be Sqlite or SqlServer.");
-    }
-});
+else if (provider == "SqlServer")
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseSqlServer(builder.Configuration.GetConnectionString("SqlServerConnection")));
+else
+    throw new InvalidOperationException("Database:Provider must be Sqlite or SqlServer.");
 
 var app = builder.Build();
 if (!app.Environment.IsDevelopment())

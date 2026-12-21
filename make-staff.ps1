@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Gives an existing Library Desk account staff access, or takes it away with -Remove.
+Gives an existing LIBRA account staff access, or takes it away with -Remove.
 
 .DESCRIPTION
 Everyone who signs up gets a reader account. Run this in the LibraryManagement folder

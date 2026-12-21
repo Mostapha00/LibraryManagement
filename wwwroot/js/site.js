@@ -449,7 +449,10 @@
         apply(!document.body.classList.contains('compact'));
         try { localStorage.setItem('libra-nav', document.body.classList.contains('compact') ? '1' : '0'); } catch {}
     };
-    document.addEventListener('submit', e => e.target.setAttribute('aria-busy', 'true'));
+    document.addEventListener('submit', e => {
+        if (!e.defaultPrevented) e.target.setAttribute('aria-busy', 'true');
+    });
+    window.addEventListener('pageshow', () => document.querySelectorAll('form[aria-busy]').forEach(f => f.removeAttribute('aria-busy')));
 })();
 
 document.querySelectorAll('[data-code]').forEach(node => {

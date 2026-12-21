@@ -181,7 +181,7 @@ def run(base_url, auth_db):
     assert_storage(auth_db, reader_email, password, "Reader")
     for path in ("/Books", "/Books/Details/1", "/Categories", "/Categories/Details/1", "/MyLoans"):
         require(reader.request(path).status == 200, "Reader cannot browse " + path)
-    require(urllib.parse.urlparse(reader.request("/").url).path.lower().startswith("/books"), "Reader dashboard exposed staff overview")
+    require(urllib.parse.urlparse(reader.request("/").url).path.lower().startswith("/discover"), "Reader dashboard exposed staff overview")
     for path in ("/Members", "/Loans", "/Books/Create", "/Books/Edit/1", "/Books/Delete/1",
                  "/Categories/Create", "/Categories/Edit/1", "/Categories/Delete/1", "/Members/Details/1"):
         require(reader.request(path).status == 403, "Reader gained staff GET access: " + path)
@@ -214,7 +214,7 @@ def run(base_url, auth_db):
     code, output = change_role(auth_db, "make-staff", staff_email)
     require(code == 0, "make-staff failed: " + output[-300:])
     assert_storage(auth_db, staff_email, password, "Staff")
-    logout(staff)
+    login_redirect(staff.request("/Books", follow=False), "Role change invalidated session")
     page = staff.submit("/Account/Login", {"Email": staff_email, "Password": password})
     require(page.status == 200 and "/account/login" not in page.url.lower(), "Login after make-staff failed")
     require(stored_user(auth_db, staff_email)["PasswordHash"] != stored_user(auth_db, reader_email)["PasswordHash"],

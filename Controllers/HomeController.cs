@@ -19,7 +19,14 @@ public class HomeController : Controller
     public async Task<IActionResult> Index()
     {
         if (!User.AtDesk())
-            return RedirectToAction("Index", "Books");
+            return RedirectToAction("Index", "Discover");
+        if (User.IsInRole(AuthRoles.Admin)) return RedirectToAction("Index", "Reports");
+        return await Desk();
+    }
+
+    [Authorize(Policy = "Desk")]
+    public async Task<IActionResult> Desk()
+    {
         var today = DateTime.Today;
         var model = new DashboardViewModel
         {
@@ -56,7 +63,7 @@ public class HomeController : Controller
                 })
                 .Take(5).ToListAsync()
         };
-        return View(model);
+        return View("Index", model);
     }
 
     [AllowAnonymous]

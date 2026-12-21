@@ -1,0 +1,29 @@
+@using LibraryManagement.Data
+@model List<Reading>
+@{
+    ViewData["Title"] = "Bookshelf";
+    ReadingGoal goal = ViewBag.Goal;
+    var today = DateTime.Today;
+    var done = Model.Count(r => r.Finished != null);
+    var year = Model.Count(r => r.Finished?.Year == today.Year);
+    var month = Model.Count(r => r.Finished >= new DateTime(today.Year,today.Month,1));
+    var groups = new (string Name, Func<Reading,bool> Keep)[] {
+        ("Currently reading", x => x.Progress is > 0 and < 100), ("Want to read", x => x.Progress == 0),
+        ("Completed", x => x.Progress == 100), ("Favorites", x => x.Favorite) };
+}
+<section class="banner">
+    <p>@(done*100) XP ? 100 XP per finished book</p><h1>My bookshelf</h1>
+    <p>@year of @goal.Target books in @today.Year</p><progress max="@goal.Target" value="@Math.Min(year,goal.Target)"></progress>
+    <p>@today.ToString("MMMM") challenge ? Finish two books ? @Math.Min(2,month) / 2</p>
+    @foreach(var level in new[]{1,5,10,25,50}.Where(n=>done>=n)){<span class="badge badge-available">? @level finished</span>}
+</section>
+<form class="tile inline" method="post" asp-action="Goal">
+    <label>Annual goal<input type="number" name="target" value="@goal.Target" min="1" max="1000" required/></label>
+    <label>Preferred category<select name="category"><option value="">Any category</option>
+    @foreach(Category c in ViewBag.Categories){<option value="@c.Id" selected="@(goal.CategoryId == c.Id)">@c.Name</option>}</select></label>
+    <button class="button">Update preferences</button><a href="/MyLoans">Borrowing history</a>
+</form>
+@foreach(var group in groups){
+    var row = new Collection(group.Name, Model.Where(group.Keep).Select(r=>new Pick(r.Book,$"{r.Progress}% complete")));
+    <partial name="_Rail" model="row"/>
+}

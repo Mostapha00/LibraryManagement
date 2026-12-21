@@ -25,6 +25,7 @@ public class AccountAccess(AuthenticationDbContext db, UserManager<ApplicationUs
             user.LockoutEnd = active ? null : DateTimeOffset.MaxValue;
             user.AccessFailedCount = 0;
         }
+        if (roles.Count == 1 && roles.Contains(role) && enabled == null) return null;
         var remove = roles.Where(r => r != role).ToArray();
         if (remove.Length > 0 && !(await users.RemoveFromRolesAsync(user, remove)).Succeeded ||
             !roles.Contains(role) && !(await users.AddToRoleAsync(user, role)).Succeeded ||

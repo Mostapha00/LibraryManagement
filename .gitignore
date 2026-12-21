@@ -14,3 +14,6 @@ __pycache__/
 
 # Internal implementation notes, kept out of the shared source (see scripts/package.py).
 docs/library-contract.md
+
+# Uploaded covers are local catalogue data.
+wwwroot/images/books/

@@ -12,9 +12,9 @@ def run():
         sock.bind(("127.0.0.1", 0))
         url = f"http://127.0.0.1:{sock.getsockname()[1]}"
         sock.close()
-        auth = Path(d) / "accounts.db"
-        library = Path(d) / "library.db"
-        env = dict(os.environ, ASPNETCORE_ENVIRONMENT="Development",
+        auth = Path(d) / "test-accounts.db"
+        library = Path(d) / "test-library.db"
+        env = dict(os.environ, ASPNETCORE_ENVIRONMENT="Development", Database__Provider="Sqlite",
                    ConnectionStrings__AuthenticationConnection=f"Data Source={auth}",
                    ConnectionStrings__SqliteConnection=f"Data Source={library}",
                    Authentication__RateLimitPermitLimit="500")
@@ -88,6 +88,31 @@ def run():
                 assert db.execute("SELECT COUNT(*) FROM Holds").fetchone()[0] == 0
             db.close()
             print("Circulation tests passed")
+            for path in ["/Discover", "/Shelf", "/Inbox", "/Card", "/Discover?mood=Bold", "/Discover/Surprise"]:
+                assert reader.request(path).status == 200, path
+            assert reader.request("/Reports").status == 403
+            assert admin.request("/Shelf").status == 403
+            assert "Inventory today" in admin.request("/Reports").html
+            assert admin.request("/Reports?from=2026-02-01&to=2026-01-01").status == 400
+            assert "settings saved" in admin.submit("/Reports/Settings", dict(pickupHours=24,renewalDays=5), "/Reports").html
+            assert reader.submit("/Shelf/Goal", dict(target=20, category=1), "/Shelf").status == 200
+            for bid in [1, 2]:
+                assert reader.submit(f"/Shelf/Save/{bid}", dict(progress=100,favorite=True,stars=5,review="A fine read"),
+                                     f"/Books/Details/{bid}").status == 200
+            assert "200 XP" in reader.request("/Shelf").html
+            assert "Monthly challenge complete" in reader.request("/Inbox").html
+            assert "A fine read" in admin.request("/Books/Details/1").html
+            assert reader.submit("/Shelf/Save/1",dict(progress=101),"/Shelf").status == 400
+            print("Discovery, goals, reviews and reporting tests passed")
+            if os.getenv("LIBRA_BROWSER_TEST"):
+                subprocess.run(["node", os.environ["LIBRA_BROWSER_TEST"], url],
+                               env=dict(os.environ, TEST_PW=pw), check=True)
+            if os.getenv("LIBRA_REGRESSION"):
+                import auth_smoke_test, reader_borrowing_test, smoke_test
+                os.environ["LIBRA_BUILD"] = "Release"
+                auth_smoke_test.run(url, auth)
+                reader_borrowing_test.run(url, auth, library)
+                smoke_test.run(url, False, auth_db=auth)
         finally:
             server.terminate()
             server.wait()

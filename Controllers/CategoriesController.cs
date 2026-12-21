@@ -23,7 +23,7 @@ public class CategoriesController : Controller
     [Authorize]
     public async Task<IActionResult> Details(int id)
     {
-        var category = await _context.Categories.AsNoTracking()
+        var category = await _context.Categories.AsNoTracking().AsSplitQuery()
             .Include(p => p.Books).ThenInclude(b => b.Loans.Where(l => l.ReturnedOn == null))
             .FirstOrDefaultAsync(p => p.Id == id);
         return category is null ? NotFound() : View(category);
@@ -87,7 +87,7 @@ public class CategoriesController : Controller
 
     public async Task<IActionResult> Delete(int id)
     {
-        var category = await _context.Categories.AsNoTracking()
+        var category = await _context.Categories.AsNoTracking().AsSplitQuery()
             .Include(p => p.Books).FirstOrDefaultAsync(p => p.Id == id);
         return category is null ? NotFound() : View(category);
     }

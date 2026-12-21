@@ -1,0 +1,16 @@
+@model LibraryManagement.Data.Collection
+@{var picks = Model.Picks.ToList();}
+<section class="collection">
+    <h2>@Model.Name</h2>
+    @if(picks.Count == 0){<p class="muted">No titles here yet. <a href="/Books">Explore the catalogue</a></p>}
+    <div class="rail">
+    @foreach(var pick in picks){
+        var b = pick.Book;
+        var cover = new BookSummary { Id=b.Id, Title=b.Title, Author=b.Author, CategoryName=b.Category!.Name, CoverImagePath=b.CoverImagePath, IsAvailable=b.IsAvailable };
+        <a href="/Books/Details/@b.Id">
+            <partial name="_BookCover" model="cover"/>
+            <strong>@b.Title</strong><span>@b.Author</span><small>@pick.Reason</small>
+        </a>
+    }
+    </div>
+</section>

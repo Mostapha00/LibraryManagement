@@ -8,6 +8,7 @@
     var selectedCategory = categories?.FirstOrDefault(c => c.Selected)?.Text;
     var availableOnly = ViewBag.AvailableOnly == true;
     var isFiltered = !string.IsNullOrEmpty(query) || selectedCategory != null || availableOnly;
+    HashSet<int> held = ViewBag.HeldIds;
     var outCount = books.Count(b => !b.IsAvailable);
     var summaryLine = isFiltered
         ? $"Showing {books.Count} {(books.Count == 1 ? "book" : "books")}"
@@ -41,7 +42,7 @@
     <div class="finder-search">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
         <label class="visually-hidden" for="q">Title or author</label>
-        <input id="q" name="q" type="search" value="@query" placeholder="Search by title or author" data-page-search />
+        <input id="q" name="q" type="search" value="@query" placeholder="Title, author, ISBN, theme or language" data-page-search />
     </div>
     <div class="finder-category">
         <label class="visually-hidden" for="categoryId">Category</label>
@@ -100,7 +101,7 @@ else
                         </th>
                         <td class="col-author">@book.Author</td>
                         <td class="col-category">@book.Category?.Name</td>
-                        <td class="col-status"><span class="badge @(book.IsAvailable ? "badge-available" : "badge-loan")">@(book.IsAvailable ? "Available" : "On loan")</span></td>
+                        <td class="col-status"><span class="badge @(book.IsAvailable ? "badge-available" : "badge-loan")">@(held.Contains(book.Id) ? "Reserved" : book.IsAvailable ? "Available" : "On loan")</span></td>
                         <td class="col-actions"><div class="row-actions">
                             <a class="button button-secondary button-small" asp-action="Details" asp-route-id="@book.Id" aria-label="View @book.Title">View</a>
                             @if (isStaff)
@@ -111,7 +112,7 @@ else
                                     <a class="button button-small" asp-controller="Loans" asp-action="Create" asp-route-bookId="@book.Id" aria-label="Borrow @book.Title">Lend</a>
                                 }
                             }
-                            else if (book.IsAvailable)
+                            else if (book.IsAvailable && !held.Contains(book.Id))
                             {
                                 <a class="button button-small" asp-controller="MyLoans" asp-action="Borrow" asp-route-bookId="@book.Id" aria-label="Borrow @book.Title">Borrow</a>
                             }

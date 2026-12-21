@@ -205,7 +205,7 @@ def change_role(auth_db, command, email):
     require(auth_db.name.lower() != "accounts.db", "Refusing to change roles in App_Data/accounts.db")
     dotnet = dotnet_executable()
     result = subprocess.run(
-        [dotnet, "run", "--no-build", "--no-launch-profile", "--project", str(PROJECT), "--",
+        [dotnet, "run", "--configuration", os.environ.get("LIBRA_BUILD", "Debug"), "--no-build", "--no-launch-profile", "--project", str(PROJECT), "--",
          command, email, f"--ConnectionStrings:AuthenticationConnection=Data Source={auth_db}"],
         capture_output=True, text=True, timeout=180,
         env={**os.environ, "DOTNET_ROOT": str(Path(dotnet).parent)})

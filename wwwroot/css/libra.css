@@ -32,3 +32,23 @@ form[aria-busy=true] button[type=submit]{opacity:.6;cursor:progress}
 .banner h1 {font-size:clamp(32px,4vw,56px);letter-spacing:-.03em}
 [data-code] svg {max-width:100%;background:white;border-radius:12px;margin:12px 0}
 @media print {.sidebar,.topbar,.footer,button,.no-print{display:none!important}.app-shell{display:block}}
+
+.tiles {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:18px}
+.collection {margin:32px 0;min-width:0}
+.rail {display:grid;grid-auto-flow:column;grid-auto-columns:clamp(160px,17vw,212px);gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 2px 18px}
+.rail>a {display:flex;flex-direction:column;align-items:flex-start;gap:6px;scroll-snap-align:start;padding:15px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:15px;transition:transform .18s;overflow-wrap:anywhere}
+.rail>a:hover {transform:translateY(-5px);text-decoration:none}
+.rail .cover {align-self:center;width:85%;height:auto;aspect-ratio:2/3;margin:4px auto 12px;font-size:14px}
+.rail small {color:var(--link);margin-top:auto}
+.rail span:not(.cover *) {color:var(--muted);font-size:14px}
+.explore .inline a {padding:9px 15px;border:1px solid #ffffff55;border-radius:30px}
+.explore .inline a:hover {background:#05745c}
+progress {width:min(100%,400px);accent-color:#3aced0}
+
+.metric {display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.metric strong {font-size:22px;color:var(--link);font-variant-numeric:tabular-nums}
+.ranking {max-height:420px;overflow:auto}
+
+form[aria-busy=true]::after {content:"";position:fixed;inset:0 auto auto 0;height:3px;width:40%;background:#38d4a8;z-index:999;animation:loading 1.2s infinite}
+@keyframes loading {from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media(prefers-reduced-motion:reduce){form[aria-busy=true]::after{animation:none;width:100%}.rail>a:hover{transform:none}}

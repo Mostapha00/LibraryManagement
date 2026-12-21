@@ -12,7 +12,7 @@ source_directories = {
 }
 source_files = {
     '.gitignore', 'README.md', 'LibraryManagement.csproj',
-    'LibraryManagement.sln', 'Program.cs', 'appsettings.json', 'start.ps1',
+    'LibraryManagement.sln', 'Program.cs', 'appsettings.json', 'start.ps1', 'make-admin.ps1', 'make-staff.ps1',
 }
 
 files = []
@@ -21,6 +21,8 @@ for path in sorted(project.rglob('*')):
         continue
     relative = path.relative_to(project)
     if '__pycache__' in relative.parts or path.suffix == '.pyc':
+        continue
+    if relative.as_posix().startswith('wwwroot/images/books/'):
         continue
     if relative.as_posix() == 'docs/library-contract.md':
         continue

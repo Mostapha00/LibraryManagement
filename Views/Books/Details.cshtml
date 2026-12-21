@@ -26,7 +26,7 @@
                 <span class="endpaper" aria-hidden="true"></span>
             </div>
         </div>
-        <span class="stage-stamp @(Model.IsAvailable ? "stage-stamp-in" : "stage-stamp-out")" aria-hidden="true">@(Model.IsAvailable ? "On the shelf" : "Out on loan")</span>
+        <span class="stage-stamp @(Model.IsAvailable ? "stage-stamp-in" : "stage-stamp-out")" aria-hidden="true">@(ViewBag.Held == true ? "Reserved" : Model.IsAvailable ? "On the shelf" : "Out on loan")</span>
         <button type="button" class="open-book" data-open-book aria-pressed="false" hidden>Open the book</button>
     </div>
     <div class="book-info">
@@ -53,7 +53,7 @@
             {
                 <a class="button" asp-controller="Loans" asp-action="Return" asp-route-id="@current.Id">Check it back in</a>
             }
-            else if (!isStaff && Model.IsAvailable)
+            else if (!isStaff && Model.IsAvailable && ViewBag.Held != true)
             {
                 <a class="button" asp-controller="MyLoans" asp-action="Borrow" asp-route-bookId="@Model.Id">Borrow this book</a>
             }
@@ -65,7 +65,7 @@
         </div>
         @if (!isStaff)
         {
-            <p class="reader-note">@(Model.IsAvailable ? "You can borrow this copy for 14 days." : "This copy is currently on loan. It will be available when library staff confirm its return.") View your due dates in <a asp-controller="MyLoans" asp-action="Index">My loans</a>. Bring borrowed books back to library staff to record a return.</p>
+            <p class="reader-note">@(ViewBag.Held == true ? "This copy is being held for another reader." : Model.IsAvailable ? "You can borrow this copy for 14 days." : "This copy is currently on loan. It will be available when library staff confirm its return.") View your due dates in <a asp-controller="MyLoans" asp-action="Index">My loans</a>. Bring borrowed books back to library staff to record a return.</p>
         }
     </div>
 </div>
@@ -74,7 +74,7 @@
     <section class="panel catalogue-card" aria-labelledby="card-heading">
         <div class="panel-heading"><div><p class="eyebrow">Index card</p><h2 id="card-heading">Catalogue entry</h2></div></div>
         <dl class="detail-grid">
-            <div><dt>Availability</dt><dd><span class="badge @(Model.IsAvailable ? "badge-available" : "badge-loan")">@(Model.IsAvailable ? "Available" : "On loan")</span></dd></div>
+            <div><dt>Availability</dt><dd><span class="badge @(Model.IsAvailable ? "badge-available" : "badge-loan")">@(ViewBag.Held == true ? "Reserved" : Model.IsAvailable ? "Available" : "On loan")</span></dd></div>
             <div><dt>Author</dt><dd>@Model.Author</dd></div>
             <div><dt>Category</dt><dd><a asp-controller="Categories" asp-action="Details" asp-route-id="@Model.CategoryId">@Model.Category?.Name</a></dd></div>
             <div><dt>ISBN</dt><dd class="mono">@(string.IsNullOrWhiteSpace(Model.Isbn) ? "Not recorded" : Model.Isbn)</dd></div>
@@ -138,7 +138,38 @@
 }
 else if(!Model.IsAvailable || ViewBag.Held == true){
     <form class="tile" method="post" asp-controller="Reservations" asp-action="Reserve" asp-route-id="@Model.Id">
-        <button class="button">Join reservation queue</button>
+        @if(ViewBag.InQueue != true){<button class="button">Join reservation queue</button>}
         <a href="/Reservations">Check my position</a>
     </form>
 }
+
+@{
+    var mine = ViewBag.Mine as Reading;
+    List<Reading> reviews = ViewBag.Reviews;
+}
+<div class="tiles">
+@if(!isStaff){
+    <form class="tile stack" method="post" asp-controller="Shelf" asp-action="Save" asp-route-id="@Model.Id">
+        <h2>My bookshelf</h2>
+        <label>Progress in percent ? 0 adds to Want to read, 100 marks completed
+            <input name="progress" type="number" min="0" max="100" value="@(mine?.Progress ?? 0)" required/>
+        </label>
+        <label class="inline"><input name="favorite" type="checkbox" value="true" checked="@(mine?.Favorite == true)"/> Favorite</label>
+        <label>Rating<select name="stars"><option value="0">Unrated</option>
+            @for(var i=1;i<=5;i++){<option value="@i" selected="@(mine?.Stars == i)">@i / 5</option>}
+        </select></label>
+        <label>Public review ? select a rating to publish<textarea name="review" maxlength="800">@mine?.Review</textarea></label>
+        <button class="button">Save to bookshelf</button>
+        @if(mine != null){<button class="button button-secondary" asp-controller="Shelf" asp-action="Remove" asp-route-id="@Model.Id">Remove from shelf and delete review</button>}
+    </form>
+}
+<section class="tile">
+    <h2>Reader reviews</h2>
+    @if(reviews.Count == 0){<p>No ratings yet.</p>}
+    else{
+        <p>? @reviews.Average(r=>r.Stars).ToString("0.0") / 5 ? @reviews.Count ratings</p>
+        @foreach(var r in reviews.Where(r=>r.Review!=null)){<p><strong>@r.Stars / 5</strong> ? @r.Review</p>}
+    }
+</section>
+</div>
+<partial name="_Rail" model="ViewBag.Related"/>

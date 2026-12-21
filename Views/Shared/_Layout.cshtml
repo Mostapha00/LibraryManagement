@@ -5,6 +5,9 @@
     var admin = User.IsInRole(AuthRoles.Admin);
     var navigation = new[]
     {
+        (Controller: "Discover", Label: "Discover", Icon: "overview"),
+        (Controller: "Shelf", Label: "Bookshelf", Icon: "books"),
+        (Controller: "Reports", Label: "Analytics", Icon: "overview"),
         (Controller: "Scan", Label: "Scan codes", Icon: "scan"),
         (Controller: "Reservations", Label: "Reservations", Icon: "calendar"),
         (Controller: "Inbox", Label: "Notifications", Icon: "inbox"),
@@ -19,11 +22,12 @@
         (Controller: "MyLoans", Label: "My loans", Icon: "loans")
     }.Where(item => signedIn && (item.Controller switch
     {
-        "Users" => admin,
-        "Scan" or "Members" or "Loans" or "Home" => isStaff,
-        "MyLoans" or "Card" or "Inbox" => !isStaff,
+        "Users" or "Reports" => admin,
+        "Home" => isStaff && !admin,
+        "Scan" or "Members" or "Loans" => isStaff,
+        "Discover" or "Shelf" or "MyLoans" or "Card" or "Inbox" => !isStaff,
         _ => true
-    })).OrderBy(item => Array.IndexOf(new[] { "Home","Books","Categories","Members","Loans","MyLoans","Reservations","Scan","Card","Inbox","Users","Profile" }, item.Controller)).ToArray();
+    })).OrderBy(item => Array.IndexOf(new[] { "Discover","Reports","Home","Books","Shelf","Categories","Members","Loans","MyLoans","Reservations","Scan","Card","Inbox","Users","Profile" }, item.Controller)).ToArray();
     var deskNotes = new[]
     {
         "Every returned book is a small favour to the next reader.",
@@ -36,7 +40,7 @@
     var todaysNote = deskNotes[DateTime.Today.DayOfYear % deskNotes.Length];
     var paletteItems = new[]
     {
-        (Label: "Overview", Hint: "Go to", Href: Url.Action("Index", "Home"), Keys: "home dashboard start front desk"),
+        (Label: "Overview", Hint: "Go to", Href: Url.Action("Desk", "Home"), Keys: "home dashboard start front desk"),
         (Label: "Books", Hint: "Go to", Href: Url.Action("Index", "Books"), Keys: "catalogue titles shelf"),
         (Label: "Categories", Hint: "Go to", Href: Url.Action("Index", "Categories"), Keys: "sections genres drawers"),
         (Label: "Members", Hint: "Go to", Href: Url.Action("Index", "Members"), Keys: "readers people cards"),
@@ -48,7 +52,10 @@
         (Label: "Add a category", Hint: "Action", Href: Url.Action("Create", "Categories"), Keys: "new category section genre"),
         (Label: "Books running late", Hint: "Look up", Href: Url.Action("Index", "Loans") + "#late", Keys: "overdue late reminders"),
         (Label: "Books on the shelf", Hint: "Look up", Href: Url.Action("Index", "Books", new { availableOnly = true }), Keys: "available borrowable free")
-    }.Where(item => signedIn && (isStaff ? item.Label != "My loans" : item.Label is "Books" or "Categories" or "My loans" or "Books on the shelf")).ToArray();
+    }.Where(item => signedIn && (isStaff ? item.Label != "My loans" : item.Label is "Books" or "Categories" or "My loans" or "Books on the shelf"))
+        .Concat(navigation.Where(n => n.Controller is "Discover" or "Shelf" or "Reports" or "Inbox" or "Users" or "Scan" or "Reservations" or "Profile" or "Card")
+            .Select(n => (Label: n.Label, Hint: "Go to", Href: Url.Action("Index", n.Controller), Keys: n.Controller.ToLowerInvariant())))
+        .ToArray();
 }
 <!DOCTYPE html>
 <html lang="en">

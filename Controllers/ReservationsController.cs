@@ -50,6 +50,7 @@ public class ReservationsController(ApplicationDbContext db, Circulation desk, A
         await using var tx = await db.Database.BeginTransactionAsync();
         var hold = await db.Holds.FindAsync(id);
         if (hold == null || (!User.AtDesk() && hold.UserId != Me)) return NotFound();
+        desk.Tell(hold.UserId, $"Reservation cancelled for copy B-{hold.BookId}.");
         db.Holds.Remove(hold);
         await db.SaveChangesAsync();
         await desk.Allocate(hold.BookId);

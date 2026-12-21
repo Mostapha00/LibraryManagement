@@ -1,0 +1,48 @@
+@model LibraryManagement.Controllers.Report
+@{ViewData["Title"]="Analytics";}
+<section class="banner">
+    <p>LIBRA &nbsp; / &nbsp; Administration</p><h1>Library activity</h1>
+    <div class="inline"><a href="/Home/Desk">Staff overview</a><a href="/Users">Manage users &amp; audit log</a><a href="#settings">Circulation settings</a></div>
+</section>
+<form class="tile inline" method="get">
+    <label>Borrowed from<input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" required/></label>
+    <label>Through<input type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" required/></label>
+    <button class="button">Apply dates</button>
+    <button type="button" class="button button-secondary" id="csv">Export CSV</button>
+    <button type="button" class="button button-secondary" id="pdf">Download PDF</button>
+</form>
+<p class="muted">Dates filter borrowing activity. Inventory shows today?s counts. Active readers borrowed at least once in the period.</p>
+<div class="tiles">
+@foreach(var section in Model.Sections.Take(2)){
+    <section class="tile"><h2>@(section.Key)</h2>
+    @foreach(var stat in section.Value){<p class="metric"><span>@stat.Key</span><strong>@stat.Value</strong></p>}
+    </section>
+}
+</div>
+<section class="tile"><h2>Monthly borrowing</h2>
+@if(Model.Sections["Monthly borrowing"].Count > 0){
+    <div style="height:260px"><canvas id="chart" aria-label="Loans by month"></canvas></div>
+    <details><summary>Monthly data</summary>@foreach(var pair in Model.Sections["Monthly borrowing"]){<p>@pair.Key ? @pair.Value</p>}</details>
+}else{<p>No borrowing in this period.</p>}
+</section>
+<div class="tiles">
+@foreach(var section in Model.Sections.Skip(3)){
+    <section class="tile ranking"><h2>@(section.Key)</h2>
+    @if(section.Value.Count == 0){<p>No activity for these dates.</p>}
+    @foreach(var pair in section.Value){<p class="metric"><span>@pair.Key</span><strong>@pair.Value</strong></p>}
+    </section>
+}
+</div>
+<form asp-action="Settings" method="post" id="settings" class="tile stack">
+    <h2>Circulation settings</h2>
+    <label>Pickup window in hours<input name="pickupHours" type="number" min="1" max="168" value="@Model.Options.PickupHours" required/></label>
+    <label>Renewal length in days<input name="renewalDays" type="number" min="1" max="30" value="@Model.Options.RenewalDays" required/></label>
+    <button class="button">Save settings</button>
+</form>
+@section Scripts {
+    <script id="report" type="application/json">@Json.Serialize(Model)</script>
+    <script src="~/vendor/chart.js"></script>
+    <script src="~/vendor/pdfmake.min.js"></script>
+    <script src="~/vendor/vfs_fonts.js"></script>
+    <script src="~/js/reports.js" asp-append-version="true"></script>
+}

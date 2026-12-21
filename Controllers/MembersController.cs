@@ -82,6 +82,11 @@ public class MembersController : Controller
         var member = await _context.Members.Include(p => p.Loans)
             .FirstOrDefaultAsync(p => p.Id == id);
         if (member is null) return NotFound();
+        if (await _context.ReaderMemberships.AnyAsync(m => m.MemberId == id))
+        {
+            ModelState.AddModelError("", "This card belongs to a registered account. Manage access in User management.");
+            return View("Delete", member);
+        }
         if (member.Loans.Any())
         {
             ModelState.AddModelError(string.Empty, "Return any active loans and remove this member's loan history before deleting the member.");

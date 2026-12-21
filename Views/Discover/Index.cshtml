@@ -1,0 +1,15 @@
+@model LibraryManagement.Data.Explore
+@{ ViewData["Title"] = "Discover"; }
+<section class="banner explore">
+    <p>LIBRA &nbsp; / &nbsp; Discover. Read. Connect.</p>
+    <h1>What are you in the mood for?</h1>
+    <div class="inline">
+        @foreach(var mood in new[]{"Curious","Dreamy","Bold","Reflective","Futuristic"}){
+            <a asp-action="Index" asp-route-mood="@mood">@mood</a>
+        }
+        <a class="button" asp-action="Surprise">Surprise me ?</a>
+    </div>
+</section>
+@foreach(var row in Model.Rows){<partial name="_Rail" model="row"/>}
+<h2>Popular categories</h2>
+<div class="inline">@foreach(var c in Model.Categories){<a class="button button-secondary" href="/Books?categoryId=@c.Id">@c.Name</a>}</div>

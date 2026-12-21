@@ -33,8 +33,11 @@ public class BooksController : Controller
         }
         if (categoryId.HasValue)
             query = query.Where(b => b.CategoryId == categoryId.Value);
+        var me = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        var held = await _context.Holds.Where(h => h.UntilUtc != null && h.UserId != me).Select(h => h.BookId).ToListAsync();
+        ViewBag.HeldIds = held.ToHashSet();
         if (availableOnly)
-            query = query.Where(b => !b.Loans.Any(l => l.ReturnedOn == null));
+            query = query.Where(b => !b.Loans.Any(l => l.ReturnedOn == null) && !held.Contains(b.Id));
 
         ViewBag.SearchQuery = q?.Trim();
         ViewBag.AvailableOnly = availableOnly;
@@ -50,7 +53,15 @@ public class BooksController : Controller
             ? query.Include(b => b.Loans).ThenInclude(l => l.Member)
             : query.Include(b => b.Loans.Where(l => l.ReturnedOn == null));
         var book = await query.FirstOrDefaultAsync(b => b.Id == id);
-        ViewBag.Held = await _context.Holds.AnyAsync(h => h.BookId == id);
+        if (book == null) return NotFound();
+        var user = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        ViewBag.Mine = await _context.Readings.AsNoTracking().SingleOrDefaultAsync(r => r.UserId == user && r.BookId == id);
+        ViewBag.Reviews = await _context.Readings.AsNoTracking().Where(r => r.BookId == id && r.Stars > 0).ToListAsync();
+        var similar = await _context.Books.AsNoTracking().Include(b => b.Category)
+            .Where(b => b.Id != id && (b.CategoryId == book.CategoryId || b.Author == book.Author)).OrderBy(b => b.Title).Take(6).ToListAsync();
+        ViewBag.Related = new Collection("Similar books", similar.Select(b => new Pick(b, b.Category!.Name)));
+        ViewBag.Held = await _context.Holds.AnyAsync(h => h.BookId == id && h.UntilUtc != null && h.UserId != user);
+        ViewBag.InQueue = await _context.Holds.AnyAsync(h => h.BookId == id && h.UserId == user);
         return book is null ? NotFound() : View(book);
     }
 
@@ -148,7 +159,15 @@ public class BooksController : Controller
     public async Task<IActionResult> Delete(int id)
     {
         var book = await BookForDeleteAsync(id);
-        ViewBag.Held = await _context.Holds.AnyAsync(h => h.BookId == id);
+        if (book == null) return NotFound();
+        var user = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        ViewBag.Mine = await _context.Readings.AsNoTracking().SingleOrDefaultAsync(r => r.UserId == user && r.BookId == id);
+        ViewBag.Reviews = await _context.Readings.AsNoTracking().Where(r => r.BookId == id && r.Stars > 0).ToListAsync();
+        var similar = await _context.Books.AsNoTracking().Include(b => b.Category)
+            .Where(b => b.Id != id && (b.CategoryId == book.CategoryId || b.Author == book.Author)).OrderBy(b => b.Title).Take(6).ToListAsync();
+        ViewBag.Related = new Collection("Similar books", similar.Select(b => new Pick(b, b.Category!.Name)));
+        ViewBag.Held = await _context.Holds.AnyAsync(h => h.BookId == id && h.UntilUtc != null && h.UserId != user);
+        ViewBag.InQueue = await _context.Holds.AnyAsync(h => h.BookId == id && h.UserId == user);
         return book is null ? NotFound() : View(book);
     }
 
@@ -165,6 +184,11 @@ public class BooksController : Controller
             return current is null ? NotFound() : View("Delete", current);
         }
 
+        if (await _context.Holds.AnyAsync(h => h.BookId == id) || await _context.Readings.AnyAsync(r => r.BookId == id))
+        {
+            ModelState.AddModelError("", "This copy has reservations or saved reading activity.");
+            return View("Delete", book);
+        }
         _context.Books.Remove(book);
         try
         {
